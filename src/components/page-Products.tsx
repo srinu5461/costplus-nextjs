@@ -103,7 +103,8 @@ export function Products() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const params = useParams();
-  const categorySlug = params?.category as string | undefined;
+  // Support both /products/c/[category] path params AND ?cat= query param (no-remount navigation)
+  const categorySlug = (params?.category as string | undefined) || searchParams.get('cat') || undefined;
 
   // Special brand slugs map to dynamic filters (SEO-friendly clean URLs)
   const BRAND_SLUG_MAP: Record<string, { importSource?: string; brandSearch?: string; title: string }> = {
@@ -125,9 +126,13 @@ export function Products() {
   const brandSearchParam = brandSlugConfig?.brandSearch ?? '';
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam);
 
-  // Re-resolve slug → full category path once CMS tree loads
+  // Re-resolve slug → full category path when slug or tree changes (handles ?cat= param navigation)
   useEffect(() => {
-    if (!categorySlug) return;
+    if (!categorySlug) {
+      // No slug means All Equipment (e.g. navigated back to /products)
+      if (!searchParams.get('cat') && !params?.category) setSelectedCategory('All Equipment');
+      return;
+    }
     const resolved = slugToCategory(categorySlug, data.categoryTree || []);
     if (resolved) setSelectedCategory(resolved);
   }, [categorySlug, data.categoryTree]);
@@ -720,7 +725,8 @@ export function Products() {
       router.push(multibuyParam ? '/products?multibuy=true' : '/products');
     } else {
       const slug = categoryToSlug(category);
-      router.push(`/products/c/${slug}`);
+      // Use ?cat= param to stay on /products route — no component remount, instant filter
+      router.push(`/products?cat=${slug}`);
     }
   };
 
@@ -1229,7 +1235,7 @@ export function Products() {
                             ? '/'
                             : crumb.path === 'All Equipment'
                             ? '/products'
-                            : `/products/c/${categoryToSlug(crumb.path)}`
+                            : `/products?cat=${categoryToSlug(crumb.path)}`
                         }
                         className="hover:text-white transition-colors"
                       >
