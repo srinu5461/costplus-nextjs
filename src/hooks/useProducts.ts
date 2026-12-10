@@ -56,21 +56,33 @@ async function fetchChunk(url: string): Promise<Product[]> {
   return JSON.parse(text)
 }
 
+// Module-level cache: persists across page navigations within the same session
+let _memCache: Product[] | null = null
+let _memLoading = false
+let _memListeners: Array<(data: Product[]) => void> = []
+
 export function useProducts(refreshTrigger?: number) {
-  const [data, setData] = useState<Product[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [data, setData] = useState<Product[]>(() => _memCache ?? [])
+  const [isLoading, setIsLoading] = useState(() => _memCache === null)
   const [isError, setIsError] = useState(false)
   const loadingRef = useRef(false)
 
   const load = useCallback(async (force = false) => {
+    // If another instance is already loading, subscribe to its result
+    if (_memLoading && !force) {
+      _memListeners.push((d) => { setData(d); setIsLoading(false) })
+      return
+    }
     if (loadingRef.current && !force) return
     loadingRef.current = true
+    _memLoading = true
     setIsError(false)
 
     try {
       // Show IDB cache immediately
       const cached = await idbGet(IDB_KEY)
       if (cached?.products?.length) {
+        _memCache = cached.products
         setData(cached.products)
         setIsLoading(false)
       }
@@ -113,8 +125,12 @@ export function useProducts(refreshTrigger?: number) {
         })
       )
       await Promise.allSettled(promises)
-      setData([...all])
+      const final = [...all]
+      _memCache = final
+      setData(final)
       setIsLoading(false)
+      _memListeners.forEach(cb => cb(final))
+      _memListeners = []
 
       // Update IDB cache
       await idbSet(IDB_KEY, { products: all, timestamp: Date.now() })
@@ -123,6 +139,7 @@ export function useProducts(refreshTrigger?: number) {
       setIsLoading(false)
     } finally {
       loadingRef.current = false
+      _memLoading = false
     }
   }, [])
 
