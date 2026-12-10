@@ -589,6 +589,7 @@ export function Header() {
 
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     try {
+      if (typeof window === 'undefined') return [];
       const saved = localStorage.getItem('recent_searches');
       return saved ? JSON.parse(saved) : [];
     } catch {
