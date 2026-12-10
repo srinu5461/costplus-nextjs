@@ -834,7 +834,8 @@ export function Products() {
   // 2. We're at a leaf category (no children), OR
   // 3. There's an active search query (always show search results)
   // 4. We're on the multibuy page (always show multibuy products)
-  const shouldShowProducts = multibuyParam || selectedCategory === 'All Equipment' || subcategories.length === 0 || searchQuery.trim().length > 0;
+  // Always show products — subcategory grid is shown above as navigation
+  const shouldShowProducts = true;
 
   // Get all unique brands from products
   const availableBrands = useMemo(() => {
@@ -1223,7 +1224,13 @@ export function Products() {
                       <span className="text-white font-bold">{crumb.name}</span>
                     ) : (
                       <Link
-                        href={crumb.path === '/' ? '/' : `/products/c/${categoryToSlug(crumb.path)}`}
+                        href={
+                          crumb.path === '/'
+                            ? '/'
+                            : crumb.path === 'All Equipment'
+                            ? '/products'
+                            : `/products/c/${categoryToSlug(crumb.path)}`
+                        }
                         className="hover:text-white transition-colors"
                       >
                         {crumb.name}
