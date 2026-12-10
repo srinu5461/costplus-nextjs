@@ -1,9 +1,23 @@
 'use client'
+import Link from 'next/link'
 import { createPortal } from 'react-dom';
 import { useState, useEffect, useRef, useMemo, FormEvent } from 'react';
-import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import { Search, ShoppingCart, User, Menu, X, Heart, Phone, Clock, ChevronDown, ChevronRight, ArrowRight, Tag, Award, Grid3x3, Mail, Package, LogOut, BookOpen, Home, Snowflake, ShieldCheck, Armchair, ChefHat, Wine, Shirt, Utensils, Sparkles, Coffee, FileText, History, Trash2, ShoppingBag, LayoutGrid } from 'lucide-react';
+
+const categoryIconMap: Record<string, any> = {
+  Armchair: Armchair,
+  ChefHat: ChefHat,
+  Wine: Wine,
+  Package: Package,
+  Shirt: Shirt,
+  Utensils: Utensils,
+  Sparkles: Sparkles,
+  Snowflake: Snowflake,
+  Coffee: Coffee,
+  Grid3x3: Grid3x3,
+};
+
 import { useCart } from '@/context/CartContext';
 import { useCMS } from '@/context/CMSContext';
 import type { CategoryNode } from '@/context/CMSContext';
@@ -19,19 +33,6 @@ import { headerConfig } from '@/config/header';
 import { useProducts } from '@/hooks/useProducts';
 import { staticCategories } from '@/config/categories';
 import { getSpecialsForProduct } from '@/utils/bogoCalculator';
-
-const categoryIconMap: Record<string, any> = {
-  Armchair: Armchair,
-  ChefHat: ChefHat,
-  Wine: Wine,
-  Package: Package,
-  Shirt: Shirt,
-  Utensils: Utensils,
-  Sparkles: Sparkles,
-  Snowflake: Snowflake,
-  Coffee: Coffee,
-  Grid3x3: Grid3x3,
-};
 
 interface Customer {
   id: string;
@@ -56,7 +57,7 @@ export function Logo({ className = "h-12 w-auto", isDarkBg = false }: { classNam
       aria-label="Costplus100 Logo"
     >
       {/* Main Circle Background */}
-      <circle cx="40" cy="40" r="34" fill={isDarkBg ? "#E31837" : "#2D3748"} />
+      <circle cx="40" cy="40" r="34" fill={isDarkBg ? "#2563EB" : "#2D3748"} />
 
       {/* C+ Text in Circle */}
       <text
@@ -73,13 +74,13 @@ export function Logo({ className = "h-12 w-auto", isDarkBg = false }: { classNam
       </text>
 
       {/* 100 Badge */}
-      <rect x="52" y="16" width="40" height="22" rx="11" fill={isDarkBg ? "#FFFFFF" : "#E31837"} />
+      <rect x="52" y="16" width="40" height="22" rx="11" fill={isDarkBg ? "#FFFFFF" : "#2563EB"} />
       <text
         x="72"
         y="32"
         fontSize="14"
         fontWeight="900"
-        fill={isDarkBg ? "#E31837" : "white"}
+        fill={isDarkBg ? "#2563EB" : "white"}
         textAnchor="middle"
         fontFamily="Arial, Helvetica, sans-serif"
       >
@@ -103,7 +104,7 @@ export function Logo({ className = "h-12 w-auto", isDarkBg = false }: { classNam
         y="54"
         fontSize="28"
         fontWeight="900"
-        fill="#E31837"
+        fill="#2563EB"
         fontFamily="Arial, Helvetica, sans-serif"
         letterSpacing="1"
       >
@@ -127,7 +128,7 @@ export function Logo({ className = "h-12 w-auto", isDarkBg = false }: { classNam
         y="70"
         fontSize="9"
         fontWeight="700"
-        fill={isDarkBg ? "#F87171" : "#E31837"}
+        fill={isDarkBg ? "#F87171" : "#2563EB"}
         fontFamily="Arial, Helvetica, sans-serif"
         letterSpacing="2"
       >
@@ -143,8 +144,10 @@ export function Header() {
   const cms = useCMS();
   const router = useRouter();
   const pathname = usePathname();
-  const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+
   const [showSearchResults, setShowSearchResults] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -169,9 +172,9 @@ export function Header() {
     const n = name.toLowerCase();
     let icon = Grid3x3;
     let bg = '#FFF1F2';
-    let color = '#E31837';
+    let color = '#2563EB';
 
-    if (n.includes('furniture') || n.includes('chair') || n.includes('table')) { icon = Armchair; bg = '#FFF1F2'; color = '#E31837'; }
+    if (n.includes('furniture') || n.includes('chair') || n.includes('table')) { icon = Armchair; bg = '#FFF1F2'; color = '#2563EB'; }
     else if (n.includes('machine') || n.includes('cooking') || n.includes('kitchen machine')) { icon = ChefHat; bg = '#EFF6FF'; color = '#2563EB'; }
     else if (n.includes('tableware') || n.includes('bar') || n.includes('glass')) { icon = Wine; bg = '#F0F9FF'; color = '#0284C7'; }
     else if (n.includes('consumable') || n.includes('paper') || n.includes('pack')) { icon = Package; bg = '#FEF3C7'; color = '#D97706'; }
@@ -183,8 +186,6 @@ export function Header() {
 
     return { icon, bg, color };
   };
-
-  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -216,8 +217,6 @@ export function Header() {
     }));
   };
 
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     const handleToggleCategorySidebar = () => setIsCategoryDrawerOpen(prev => !prev);
     const handleToggleProfileSidebar = () => setIsProfileDrawerOpen(prev => !prev);
@@ -232,8 +231,6 @@ export function Header() {
   }, []);
 
   // 🔒 Lock body and document root scroll when any mobile/profile drawer is open to prevent double scrollbars
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     if (isProfileDrawerOpen || isCategoryDrawerOpen || isMobileMenuOpen || isStickySearchOpen) {
       document.body.style.overflow = 'hidden';
@@ -255,9 +252,15 @@ export function Header() {
   const { data: productsFromCDN } = useProducts();
 
 
-  // Check if customer is logged in
-  useEffect(() => { setMounted(true); }, []);
+  const getDashboardUrl = () => {
+    const role = customer?.user_metadata?.role || customer?.role;
+    if (role === 'supplier') return '/supplier/dashboard';
+    if (role === 'reseller') return '/reseller/dashboard';
+    if (role === 'admin') return '/admin';
+    return '/customer/dashboard';
+  };
 
+  // Check if customer is logged in
   useEffect(() => {
     const checkCustomer = () => {
       logger.info('Header: Checking customer data from localStorage...');
@@ -298,15 +301,11 @@ export function Header() {
   }, []);
 
   // Debug: Log customer state changes
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     logger.info('Header: Customer state updated:', customer);
   }, [customer]);
 
   // Close search dropdown when clicking outside
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent | TouchEvent) => {
       const target = event.target as Node;
@@ -322,12 +321,12 @@ export function Header() {
 
     if (showSearchResults) {
       document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('touchstart', handleClickOutside);
+      document.addEventListener('touchend', handleClickOutside);
     }
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
+      document.removeEventListener('touchend', handleClickOutside);
     };
   }, [showSearchResults]);
 
@@ -361,8 +360,6 @@ export function Header() {
   }, []);
 
   // Load menu brands from database
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     const loadMenuBrands = async () => {
       try {
@@ -391,8 +388,6 @@ export function Header() {
   }, []);
 
   // Load menu settings
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     const loadMenuSettings = async () => {
       try {
@@ -419,61 +414,72 @@ export function Header() {
     loadMenuSettings();
   }, []);
 
-  // ⚡ Guaranteed Complete Categories Tree for Mobile Drawer & Mega Menu (Merges database & static items so 0 items are missing)
+  // ⚡ Guaranteed Complete Categories Tree for Mobile Drawer & Mega Menu
   const mergedDrawerCategories = useMemo(() => {
     const cmsCategories = buildCategoryTree(cms.data.categoryTree || []);
     const baseSource = cmsCategories.length > 0 ? cmsCategories : fullCategoryTree;
+    const allCats = baseSource.length > 0 ? baseSource : staticCategoryNodes;
 
-    const list: any[] = [];
+    // Split Nisbets vs DSZ categories
+    const nisbetsCats: any[] = [];
+    const dszCats: any[] = [];
 
-    // 1. Process all categories from CMS / Database first
-    (baseSource.length > 0 ? baseSource : staticCategoryNodes).forEach((cat: any) => {
+    allCats.forEach((cat: any) => {
       const normName = (cat.name || '').toLowerCase().trim();
       const slugKey = (cat.slug || categoryToSlug(cat.name)).toLowerCase();
-
-      // Match static category for fallback icons and subchildren if empty
       const staticMatch = staticCategories.find(s =>
         s.slug === slugKey ||
         s.name.toLowerCase() === normName ||
         normName.includes(s.name.toLowerCase()) ||
         s.name.toLowerCase().includes(normName)
       );
-
       const dbChildren = cat.children || [];
       const staticChildren = staticMatch?.children || [];
       const finalChildren = dbChildren.length > 0 ? dbChildren : staticChildren;
-
-      list.push({
+      const enriched = {
         ...staticMatch,
         ...cat,
         displayName: cat.name.replace(/\b\w/g, (l: string) => l.toUpperCase()),
         iconName: staticMatch?.iconName || cat.iconName || 'Grid3x3',
         children: finalChildren,
         enabled: true
-      });
-    });
-
-    // 2. Explicitly ensure all static categories (including Clearance And Special Offers) are in the list
-    staticCategories.forEach((sc: any) => {
-      const scSlug = sc.slug.toLowerCase();
-      const scName = sc.name.toLowerCase();
-
-      const alreadyInList = list.some(item =>
-        (item.slug && item.slug.toLowerCase() === scSlug) ||
-        (item.name && item.name.toLowerCase() === scName)
-      );
-
-      if (!alreadyInList) {
-        list.push({
-          ...sc,
-          displayName: sc.name,
-          children: sc.children || [],
-          enabled: true
-        });
+      };
+      if (cat.source === 'dropshipzone') {
+        dszCats.push(enriched);
+      } else {
+        nisbetsCats.push(enriched);
       }
     });
 
-    return list;
+    // Add any missing static categories into Nisbets group
+    staticCategories.forEach((sc: any) => {
+      const scSlug = sc.slug.toLowerCase();
+      const scName = sc.name.toLowerCase();
+      const alreadyIn = [...nisbetsCats, ...dszCats].some(item =>
+        (item.slug && item.slug.toLowerCase() === scSlug) ||
+        (item.name && item.name.toLowerCase() === scName)
+      );
+      if (!alreadyIn) {
+        nisbetsCats.push({ ...sc, displayName: sc.name, children: sc.children || [], enabled: true });
+      }
+    });
+
+    // Build final list: Nisbets group first, then DSZ categories flat
+    const nisbetsGroup = {
+      name: 'Nisbets Equipment',
+      displayName: 'Nisbets Equipment',
+      slug: 'nisbets-equipment',
+      fullPath: 'nisbets-equipment',
+      path: 'nisbets-equipment',
+      iconName: 'ChefHat',
+      source: 'nisbets',
+      hasChildren: true,
+      productCount: nisbetsCats.reduce((s: number, c: any) => s + (c.productCount || 0), 0),
+      children: nisbetsCats,
+      enabled: true
+    };
+
+    return [nisbetsGroup, ...dszCats];
   }, [cms.data.categoryTree, fullCategoryTree]);
 
   // ⚡ L1-ONLY tree for initial display (instant load)
@@ -493,8 +499,6 @@ export function Header() {
   const categoryTree = showFullTree ? fullCategoryTree : l1CategoryTree;
 
   // ⚡ Progressively show full tree after L1 is rendered
-  useEffect(() => { setMounted(true); }, []);
-
   useEffect(() => {
     if (fullCategoryTree.length > 0 && !showFullTree) {
       // Show L1 immediately, then reveal L2/L3 after 100ms
@@ -668,47 +672,25 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-50 w-full max-w-[100vw] bg-white shadow-md font-['Poppins',sans-serif]">
-        {/* Top Bar - Original Contact Info & Links (Hides on scroll & under 1024px) */}
-        <div className={`bg-[#0F172A] border-b border-slate-800 text-xs hidden lg:block w-full text-slate-300 transition-all duration-300 overflow-hidden ${isScrolled ? 'max-h-0 py-0 border-none opacity-0' : 'max-h-12 opacity-100'}`}>
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 w-full flex items-center justify-between h-10">
-            {/* Left Side: Email, Hours, Phone */}
-            <div className="flex items-center gap-6 py-2">
-              <a href="mailto:admin@costplus100.com.au" className="flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors">
-                <Mail className="size-3.5" />
-                <span>admin@costplus100.com.au</span>
-              </a>
-              <span className="flex items-center gap-1.5 text-slate-400">
-                <Clock className="size-3.5" />
-                Mon - Fri: 9:00 AM - 6:00 PM
+        {/* Top Bar - Layer 1: Brand identity ribbon */}
+        <div className={`bg-slate-900 text-white text-xs hidden lg:block w-full transition-all duration-300 overflow-hidden ${isScrolled ? 'max-h-0 py-0 opacity-0' : 'max-h-8 opacity-100'}`}>
+          <div className="max-w-7xl mx-auto px-4 lg:px-6 w-full flex items-center justify-between h-8">
+            {/* Left Side */}
+            <div className="flex items-center gap-6">
+              <span className="flex items-center gap-1 font-semibold tracking-wide" style={{color:'#D97706'}}>
+                <span className="material-symbols-outlined" style={{fontSize:'14px',fontVariationSettings:"'FILL' 1"}}>verified</span>
+                AU Wholesale Trade Network
               </span>
-              <a
-                href="tel:1800151624"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E31837] hover:bg-[#C41230] text-white font-extrabold text-xs transition-all shadow-xs group"
-                title="Call 1800 151 624"
-              >
-                <Phone className="size-3.5 text-white animate-pulse" />
-                <span className="tracking-wide font-black">1800 151 624</span>
-              </a>
+              <span className="hidden md:inline text-slate-400">Nisbets • Dropshipzone • Commercial Direct</span>
+              <span className="hidden lg:inline text-xs font-semibold px-1.5 py-0.5 rounded" style={{color:'#059669',background:'#ECFDF5'}}>150,000+ Active SKUs</span>
             </div>
-
-            {/* Right Side: Contact Us, About Us & Compact Full-Height Get Quote Button */}
-            <div className="flex items-center gap-4 sm:gap-5 h-full">
-              <Link href="/contact" className="flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors py-2">
-                <Mail className="size-3.5" />
-                <span>Contact Us</span>
-              </Link>
-              <span className="text-slate-700">|</span>
-              <Link href="/about" className="flex items-center gap-1.5 text-slate-300 hover:text-white transition-colors py-2">
-                <BookOpen className="size-3.5" />
-                <span>About Us</span>
-              </Link>
-              <button
-                onClick={() => setShowQuoteModal(true)}
-                className="h-full flex items-center gap-2 px-3.5 sm:px-4.5 bg-[#E31837] hover:bg-[#C41230] text-white font-extrabold text-xs sm:text-sm transition-colors cursor-pointer shadow-md ml-1"
-              >
-                <Phone className="size-3.5 text-white" />
-                <span className="font-extrabold tracking-wide">Get Quote</span>
-              </button>
+            {/* Right Side */}
+            <div className="flex items-center gap-6 text-slate-300">
+              <a href="tel:1800151624" className="flex items-center gap-1.5 hover:text-white transition-colors font-semibold">
+                <Phone className="size-3 text-blue-400" />1800 151 624
+              </a>
+              <span>ABN Registered Trade Portal</span>
+              <Link href="/orders" className="hover:text-blue-400 transition-colors">Track Dispatch</Link>
             </div>
           </div>
         </div>
@@ -716,7 +698,7 @@ export function Header() {
         {/* Main Header Bar - Always White Background on <600px, Dark Navy on 600-1023px at top of page, White on Scroll or Desktop */}
         <div className={`border-b w-full transition-all duration-300 ${isScrolled
           ? 'bg-white border-slate-200 py-1.5 shadow-md text-slate-900'
-          : 'bg-white min-[600px]:bg-[#0F172A] lg:bg-white border-slate-200 min-[600px]:border-slate-800 lg:border-slate-200 py-2 sm:py-2.5 text-slate-900 min-[600px]:text-white lg:text-slate-900'
+          : 'bg-white min-[600px]:bg-[#1E3A5F] lg:bg-white border-slate-200 min-[600px]:border-slate-800 lg:border-slate-200 py-2 sm:py-2.5 text-slate-900 min-[600px]:text-white lg:text-slate-900'
           }`}>
           <div className="max-w-7xl mx-auto max-[370px]:px-2.5 px-4 lg:px-6 w-full relative">
             <div className="flex items-center justify-between gap-2 max-[370px]:gap-1.5 lg:gap-8 xl:gap-10">
@@ -735,108 +717,47 @@ export function Header() {
                 </button>
               </div>
 
-              {/* Logo Section - Left-aligned on <600px (Fixed height on scroll), Centered on 600-1023px, Left-aligned on >=1024px */}
+              {/* Logo Section */}
               <div className="max-[599px]:static max-[599px]:translate-x-0 absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 shrink-0 flex items-center">
-                <Link href="/" className="flex items-center min-w-0">
-                  {/* For < 600px: Always crisp light logo */}
-                  <div className="max-[599px]:block hidden">
-                    <Logo isDarkBg={false} className="w-auto max-[370px]:h-9.5 h-11" />
-                  </div>
-                  {/* For 600px to 1023px */}
-                  <div className="hidden min-[600px]:block lg:hidden">
-                    <Logo isDarkBg={!isScrolled} className={`w-auto transition-all duration-300 ${isScrolled ? 'h-8 sm:h-9' : 'h-9 sm:h-11'}`} />
-                  </div>
-                  {/* For >= 1024px */}
-                  <div className="hidden lg:block">
-                    <Logo isDarkBg={false} className={`w-auto transition-all duration-300 ${isScrolled ? 'h-8 sm:h-9' : 'h-9 sm:h-11 md:h-12'}`} />
+                <Link href="/" className="flex items-center gap-2 min-w-0">
+                  <div className="bg-[#2563EB] text-white font-bold text-sm px-3 py-1.5 rounded-lg tracking-tight shadow-sm leading-none">C+100</div>
+                  <div className="hidden sm:flex flex-col">
+                    <span className="font-bold text-slate-900 text-[0.95rem] leading-none tracking-tight">Cost Plus 100</span>
+                    <span className="text-[0.6rem] font-semibold text-slate-500 tracking-widest uppercase leading-tight">Wholesale &amp; Dropship Hub</span>
                   </div>
                 </Link>
 
-                {/* Neat Stylized Categories Dropdown Trigger (Desktop - Right Next to Logo) */}
-                <div
-                  className="hidden lg:block relative ml-5"
-                  onMouseEnter={handleCategoriesMouseEnter}
-                  onMouseLeave={handleCategoriesMouseLeave}
-                >
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsHeaderCategoriesOpen(prev => !prev);
-                    }}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-extrabold transition-all cursor-pointer bg-[#0F172A] hover:bg-[#1E293B] text-white shadow-md border border-slate-800 group"
-                    title="Categories"
-                  >
-                    <svg className="size-4 shrink-0 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="3" width="7.5" height="7.5" rx="2.5" />
-                      <rect x="13.5" y="3" width="7.5" height="7.5" rx="2.5" />
-                      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2.5" />
-                      <rect x="3" y="13.5" width="7.5" height="7.5" rx="2.5" />
-                    </svg>
-                    <span className="text-white">Categories</span>
-                    <ChevronDown className={`size-3.5 text-white transition-transform duration-200 ${isHeaderCategoriesOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                </div>
+                {/* Categories trigger moved to Layer 3 "Browse Departments" button */}
               </div>
 
-              {/* Inline Navigation Links: Home, Catalogue, Brands (Increased font size text-base min-[1200px]:text-lg min-[1200px]:font-extrabold) */}
-              <nav className={`hidden lg:flex items-center shrink-0 transition-all duration-300 ${showSearchResults
-                ? 'opacity-0 max-w-0 -ml-6 gap-0 pointer-events-none overflow-hidden'
-                : 'gap-5 min-[1200px]:gap-8 opacity-100'
-                }`}>
-                <Link
-                  href="/"
-                  className={`relative py-1.5 text-sm sm:text-base min-[1200px]:text-lg font-extrabold min-[1200px]:font-black tracking-tight transition-all ${pathname === '/'
-                    ? 'text-[#E31837] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[3px] after:bg-[#E31837] after:rounded-full'
-                    : 'text-slate-900 hover:text-[#E31837]'
-                    }`}
-                >
-                  Home
-                </Link>
-
-                <Link
-                  href="/products"
-                  className={`relative py-1.5 text-sm sm:text-base min-[1200px]:text-lg font-extrabold min-[1200px]:font-black tracking-tight transition-all ${pathname === '/products'
-                    ? 'text-[#E31837] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[3px] after:bg-[#E31837] after:rounded-full'
-                    : 'text-slate-900 hover:text-[#E31837]'
-                    }`}
-                >
-                  Catalogue
-                </Link>
-
-                <Link
-                  href="/brands"
-                  className={`relative py-1.5 text-sm sm:text-base min-[1200px]:text-lg font-extrabold min-[1200px]:font-black tracking-tight transition-all ${pathname === '/brands'
-                    ? 'text-[#E31837] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[3px] after:bg-[#E31837] after:rounded-full'
-                    : 'text-slate-900 hover:text-[#E31837]'
-                    }`}
-                >
-                  Brands
-                </Link>
-              </nav>
-
-              {/* Desktop Search Bar (>= 1024px) - Expands smoothly when active */}
-              <div ref={searchRef} className={`hidden lg:flex relative ml-auto transition-all duration-300 ${showSearchResults
-                ? 'flex-1 w-full -ml-4 lg:-ml-8'
-                : 'w-[190px] min-[1200px]:w-[260px]'
-                }`}>
-                <form onSubmit={handleSearch} className="w-full">
-                  <div className="relative flex items-center">
+              {/* Desktop Search Bar (>= 1024px) */}
+              <div ref={searchRef} className={`hidden lg:flex relative ml-auto transition-all duration-300 ${showSearchResults ? 'flex-1 w-full' : 'flex-1 max-w-2xl'}`}>
+                <form onSubmit={handleSearch} className="w-full flex items-center bg-slate-50 rounded-lg border border-slate-200 overflow-hidden focus-within:border-[#2563EB] shadow-sm transition-colors">
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 px-3 py-2.5 text-xs font-semibold text-slate-700 border-r border-slate-200 hover:bg-slate-100 transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-[17px] text-[#2563EB]">category</span>
+                    <span>All Hubs</span>
+                    <span className="material-symbols-outlined text-[15px] text-slate-500">expand_more</span>
+                  </button>
+                  <div className="flex-1 flex items-center px-3 gap-2">
+                    <span className="material-symbols-outlined text-slate-400 text-[19px]">search</span>
                     <input
                       type="search"
-                      placeholder="Search Product"
+                      placeholder="Search 150,000+ SKUs: code, equipment, brand..."
                       value={searchQuery}
                       onChange={handleSearchInputChange}
                       onFocus={handleSearchInputFocus}
-                      className="w-full h-9.5 sm:h-10.5 pl-4 pr-10 rounded-full bg-white hover:bg-slate-50/80 border border-slate-300 hover:border-slate-400 focus:border-[#E31837] focus:ring-2 focus:ring-[#E31837]/15 outline-none transition-all text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 font-medium shadow-2xs"
+                      className="w-full bg-transparent py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
                     />
-                    <button
-                      type="submit"
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#E31837] p-1 transition-colors cursor-pointer"
-                      aria-label="Search"
-                    >
-                      <Search className="size-4 text-slate-600 hover:text-[#E31837]" />
-                    </button>
                   </div>
+                  <button
+                    type="submit"
+                    className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold px-5 py-2.5 transition-colors shrink-0"
+                  >
+                    Search
+                  </button>
                 </form>
 
                 {/* Search Dropdown Modal - Full width matching the search bar up to Categories */}
@@ -847,13 +768,13 @@ export function Header() {
                         {/* Recent Searches Header & Pills */}
                         <div className="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-100">
                           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-2">
-                            <History className="size-4 text-[#E31837]" />
+                            <History className="size-4 text-[#2563EB]" />
                             <span>Recent Searches</span>
                           </h3>
                           {recentSearches.length > 0 && (
                             <button
                               onClick={clearRecentSearches}
-                              className="text-xs text-slate-400 hover:text-[#E31837] transition-colors flex items-center gap-1 font-semibold cursor-pointer"
+                              className="text-xs text-slate-400 hover:text-[#2563EB] transition-colors flex items-center gap-1 font-semibold cursor-pointer"
                             >
                               <Trash2 className="size-3" />
                               <span>Clear</span>
@@ -872,7 +793,7 @@ export function Header() {
                                   router.push(`/products?search=${encodeURIComponent(term)}`);
                                   setShowSearchResults(false);
                                 }}
-                                className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#E31837] text-slate-800 hover:text-white font-bold text-xs rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs group"
+                                className="px-3.5 py-1.5 bg-slate-100 hover:bg-[#2563EB] text-slate-800 hover:text-white font-bold text-xs rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs group"
                               >
                                 <History className="size-3 text-slate-400 group-hover:text-white transition-colors" />
                                 <span>{term}</span>
@@ -893,7 +814,7 @@ export function Header() {
                           {searchResults.length > 0 && (
                             <button
                               onClick={handleViewAllResults}
-                              className="text-xs text-[#E31837] font-bold hover:underline cursor-pointer"
+                              className="text-xs text-[#2563EB] font-bold hover:underline cursor-pointer"
                             >
                               View All Results
                             </button>
@@ -919,14 +840,14 @@ export function Header() {
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-xs font-bold text-slate-900 group-hover:text-[#E31837] truncate transition-colors">{product.name}</p>
+                                  <p className="text-xs font-bold text-slate-900 group-hover:text-[#2563EB] truncate transition-colors">{product.name}</p>
                                   <div className="flex items-center gap-2 mt-0.5">
                                     {product.code && <span className="text-[11px] text-slate-400 font-medium">Code: {product.code}</span>}
                                     {product.brand && <span className="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded font-medium">{product.brand}</span>}
                                   </div>
                                 </div>
                                 <div className="text-right shrink-0">
-                                  <span className="text-xs text-[#E31837] font-extrabold group-hover:underline">View Product</span>
+                                  <span className="text-xs text-[#2563EB] font-extrabold group-hover:underline">View Product</span>
                                 </div>
                               </Link>
                             ))}
@@ -942,12 +863,30 @@ export function Header() {
                 )}
               </div>
 
+              {/* Become a Reseller / Supplier — desktop only */}
+              <div className="hidden xl:flex items-center gap-2 shrink-0">
+                <Link
+                  href="/register/reseller"
+                  className="flex flex-col items-start px-3 py-1.5 rounded-lg border border-[#2563EB]/20 hover:border-[#2563EB]/50 hover:bg-[#2563EB]/5 transition-colors"
+                >
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#2563EB] leading-none">Earn Margins</span>
+                  <span className="text-[12px] font-bold text-slate-800 leading-tight">Become Reseller</span>
+                </Link>
+                <Link
+                  href="/register/supplier"
+                  className="flex flex-col items-start px-3 py-1.5 rounded-lg border border-emerald-500/20 hover:border-emerald-500/50 hover:bg-emerald-50 transition-colors"
+                >
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-emerald-600 leading-none">List SKUs</span>
+                  <span className="text-[12px] font-bold text-slate-800 leading-tight">Become Supplier</span>
+                </Link>
+              </div>
+
               {/* Far Right Section: Mobile Search, Account & Cart Actions */}
               <div className="flex items-center gap-2 sm:gap-3 min-[1200px]:gap-6 shrink-0 ml-auto lg:ml-0">
                 {/* Mobile Phone Call Button (< 600px) */}
                 <a
                   href="tel:1800151624"
-                  className="max-[599px]:flex hidden items-center gap-1.5 px-3 py-1.5 max-[370px]:px-2.5 max-[370px]:py-1.5 bg-[#E31837] hover:bg-[#C41230] text-white font-extrabold text-xs rounded-xl cursor-pointer shrink-0 shadow-xs transition-colors"
+                  className="max-[599px]:flex hidden items-center gap-1.5 px-3 py-1.5 max-[370px]:px-2.5 max-[370px]:py-1.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-extrabold text-xs rounded-xl cursor-pointer shrink-0 shadow-xs transition-colors"
                   title="Call 1800 151 624"
                 >
                   <Phone className="size-3.5 text-white shrink-0" />
@@ -958,7 +897,7 @@ export function Header() {
                 <button
                   onClick={() => setIsStickySearchOpen(prev => !prev)}
                   className={`hidden min-[600px]:flex lg:hidden items-center justify-center p-1.5 rounded-xl border-0 bg-transparent transition-colors cursor-pointer ${isScrolled
-                    ? 'hover:bg-slate-100 text-slate-800 hover:text-[#E31837]'
+                    ? 'hover:bg-slate-100 text-slate-800 hover:text-[#2563EB]'
                     : 'hover:bg-slate-800 text-white hover:text-red-400'
                     }`}
                   title="Search Products"
@@ -967,77 +906,42 @@ export function Header() {
                   <Search className={`size-5 ${isScrolled ? 'text-slate-800' : 'text-white'}`} />
                 </button>
 
-                {/* Cart Button (Hidden on < 600px because bottom bar has Cart tab with live counter) */}
+                {/* Cart Button */}
                 <button
                   onClick={openCartDrawer}
-                  className={`hidden min-[600px]:flex items-center gap-1.5 group p-1.5 rounded-xl transition-colors cursor-pointer ${isScrolled
-                    ? 'hover:bg-slate-100 text-slate-800 hover:text-[#E31837]'
-                    : 'hover:bg-slate-800 lg:hover:bg-slate-100 text-white lg:text-slate-800 hover:text-red-400 lg:hover:text-[#E31837]'
-                    }`}
-                  title="My Cart"
+                  className="hidden min-[600px]:flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 hover:border-[#2563EB]/40 hover:bg-slate-100 transition-colors cursor-pointer"
+                  title="Unified Cart"
                 >
-                  <div className="relative">
-                    <ShoppingCart className={`size-5 transition-colors ${isScrolled
-                      ? 'text-slate-800 group-hover:text-[#E31837]'
-                      : 'text-white lg:text-slate-800 group-hover:text-red-400 lg:group-hover:text-[#E31837]'
-                      }`} />
-                    <span className="absolute -top-1.5 -right-2 bg-[#E31837] text-white text-[10px] font-extrabold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-2xs">
-                      {cartCount}
-                    </span>
+                  <span className="material-symbols-outlined text-[#2563EB] text-[20px]">shopping_cart_checkout</span>
+                  <div className="hidden lg:flex flex-col text-left">
+                    <span className="text-[0.6rem] font-semibold text-slate-500 uppercase tracking-wide leading-none">Unified Cart</span>
+                    <span className="font-bold text-sm text-slate-900 leading-tight">{cartCount} Item{cartCount !== 1 ? 's' : ''}</span>
                   </div>
-                  <span className="hidden min-[1200px]:inline font-bold text-[15px] text-slate-800 group-hover:text-[#E31837] transition-colors">
-                    Cart
-                  </span>
                 </button>
 
                 {/* Account / Login Button */}
                 {customer ? (
                   <button
                     onClick={() => setIsProfileDrawerOpen(prev => !prev)}
-                    className="hidden min-[600px]:flex items-center gap-2.5 cursor-pointer p-1 rounded-xl transition-all hover:bg-slate-100/80 group"
+                    className="hidden min-[600px]:flex items-center gap-1.5 pl-2 pr-3 h-9 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/20 cursor-pointer hover:bg-[#2563EB]/20 transition-colors"
                     title="My Account"
                   >
-                    {/* Dark Circular Icon Badge */}
-                    <div className="w-9 h-9 rounded-full bg-[#1E293B] group-hover:bg-[#E31837] transition-colors flex items-center justify-center text-white shrink-0 shadow-xs">
-                      <User className="size-4.5 text-white" />
-                    </div>
-
-                    {/* Stacked Customer Name & Subtitle */}
-                    <div className="hidden min-[1200px]:flex flex-col text-left leading-tight pr-0.5">
-                      <span className="font-extrabold text-sm text-slate-900 group-hover:text-[#E31837] transition-colors truncate max-w-[110px]">
-                        {customer.firstName || customer.first_name || customer.name?.split(' ')[0] || customer.email}
-                      </span>
-                      <span className="text-[11px] font-semibold text-slate-500 group-hover:text-slate-700">
-                        My Account
+                    <span className="material-symbols-outlined text-[#2563EB] text-[18px]">person</span>
+                    <div className="flex flex-col items-start leading-none">
+                      <span className="text-[9px] text-[#2563EB]/70 font-semibold uppercase tracking-wide">Hi,</span>
+                      <span className="text-[11px] text-[#2563EB] font-extrabold max-w-[80px] truncate">
+                        {customer.firstName || customer.first_name || customer.name?.split(' ')[0] || customer.email?.split('@')[0] || 'Account'}
                       </span>
                     </div>
-
-                    {/* Dropdown Arrow */}
-                    <ChevronDown className="hidden min-[1200px]:block size-4 text-slate-500 group-hover:text-[#E31837] transition-colors" />
                   </button>
                 ) : (
                   <Link
                     href="/customer/login"
-                    className="hidden min-[600px]:flex items-center gap-2.5 cursor-pointer p-1 rounded-xl transition-all hover:bg-slate-100/80 group"
+                    className="hidden min-[600px]:flex items-center gap-1.5 pl-2 pr-3 h-9 rounded-full bg-[#2563EB]/10 border border-[#2563EB]/20 cursor-pointer hover:bg-[#2563EB]/20 transition-colors"
                     title="Login"
                   >
-                    {/* Red Circular Icon Badge */}
-                    <div className="w-9 h-9 rounded-full bg-[#E31837] group-hover:bg-[#C41230] transition-colors flex items-center justify-center text-white shrink-0 shadow-xs">
-                      <User className="size-4.5 text-white" />
-                    </div>
-
-                    {/* Stacked Login & Subtitle */}
-                    <div className="hidden min-[1200px]:flex flex-col text-left leading-tight pr-0.5">
-                      <span className="font-extrabold text-sm text-slate-900 group-hover:text-[#E31837] transition-colors">
-                        Login
-                      </span>
-                      <span className="text-[11px] font-semibold text-slate-500 group-hover:text-slate-700">
-                        or Register
-                      </span>
-                    </div>
-
-                    {/* Chevron Arrow */}
-                    <ChevronRight className="hidden min-[1200px]:block size-4 text-slate-400 group-hover:text-[#E31837] transition-colors" />
+                    <span className="material-symbols-outlined text-[#2563EB] text-[18px]">person</span>
+                    <span className="text-[11px] text-[#2563EB] font-extrabold">Login</span>
                   </Link>
                 )}
               </div>
@@ -1055,27 +959,27 @@ export function Header() {
                 value={searchQuery}
                 onChange={handleSearchInputChange}
                 onFocus={handleSearchInputFocus}
-                className="w-full h-10 pl-4 pr-10 rounded-xl bg-slate-100/90 hover:bg-slate-100 border border-slate-200/80 focus:border-[#E31837] focus:ring-2 focus:ring-[#E31837]/15 outline-none transition-all text-xs font-semibold text-slate-900 placeholder:text-slate-400 shadow-2xs"
+                className="w-full h-10 pl-4 pr-10 rounded-xl bg-slate-100/90 hover:bg-slate-100 border border-slate-200/80 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15 outline-none transition-all text-xs font-semibold text-slate-900 placeholder:text-slate-400 shadow-2xs"
               />
               <button
                 type="submit"
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#E31837] p-1 transition-colors cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#2563EB] p-1 transition-colors cursor-pointer"
                 aria-label="Search"
               >
-                <Search className="size-4 text-slate-500 hover:text-[#E31837]" />
+                <Search className="size-4 text-slate-500 hover:text-[#2563EB]" />
               </button>
             </form>
 
             {/* Cart Icon Button Next to Mobile Search Bar */}
             <button
               onClick={openCartDrawer}
-              className="relative p-2 h-10 w-10 rounded-xl bg-slate-100/90 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-800 hover:text-[#E31837] transition-all cursor-pointer shrink-0 shadow-2xs"
+              className="relative p-2 h-10 w-10 rounded-xl bg-slate-100/90 hover:bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-800 hover:text-[#2563EB] transition-all cursor-pointer shrink-0 shadow-2xs"
               title="Cart"
               aria-label="Open Cart"
             >
-              <ShoppingCart className="size-5 text-slate-800 hover:text-[#E31837]" />
+              <ShoppingCart className="size-5 text-slate-800 hover:text-[#2563EB]" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-[#E31837] text-white text-[10px] font-extrabold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1 -right-1 bg-[#2563EB] text-white text-[10px] font-extrabold rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-xs">
                   {cartCount}
                 </span>
               )}
@@ -1084,7 +988,7 @@ export function Header() {
 
           {/* Autocomplete Search Results Dropdown overlay for <600px */}
           {showSearchResults && searchQuery.trim().length >= 2 && displayedResults.length > 0 && (
-            <div className="absolute top-full left-3.5 right-3.5 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-[350px] overflow-y-auto z-[99999] p-2">
+            <div className="absolute top-full left-3.5 right-3.5 mt-1 bg-white border border-slate-200 rounded-xl shadow-2xl max-h-[400px] overflow-y-auto z-[99999] p-2">
               <p className="text-[11px] text-slate-400 px-2 py-1 font-bold">
                 Found {searchResults.length} result{searchResults.length !== 1 ? 's' : ''}
               </p>
@@ -1093,18 +997,18 @@ export function Header() {
                   key={product.id}
                   href={`/products/${product.id}`}
                   onClick={handleProductClick}
-                  className="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg transition-colors"
+                  className="flex items-center gap-3 p-3 min-h-[56px] hover:bg-slate-50 active:bg-slate-100 rounded-lg transition-colors"
                 >
-                  <div className="w-10 h-10 bg-slate-100 rounded flex-shrink-0 overflow-hidden">
+                  <div className="w-12 h-12 bg-slate-100 rounded flex-shrink-0 overflow-hidden">
                     {(product.mainImageUrl || product.image) && (
                       <img src={product.mainImageUrl || product.image} alt={product.name} className="w-full h-full object-contain" />
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-bold text-slate-900 truncate">{product.name}</p>
-                    {product.code && <p className="text-[10px] text-slate-400">Code: {product.code}</p>}
+                    <p className="text-sm font-bold text-slate-900 truncate">{product.name}</p>
+                    {product.code && <p className="text-xs text-slate-400">Code: {product.code}</p>}
                   </div>
-                  <span className="text-[11px] text-[#E31837] font-bold shrink-0">View →</span>
+                  <span className="text-xs text-[#2563EB] font-bold shrink-0">View →</span>
                 </Link>
               ))}
             </div>
@@ -1123,15 +1027,16 @@ export function Header() {
                 {/* 2-Column Clean Layout */}
                 <div className="flex divide-x divide-slate-100 min-h-[380px] max-h-[480px]">
                   {/* Left Column: Department List (No Scrollbar, Smaller Font Size) */}
-                  <div className="w-72 bg-slate-50/80 p-2.5 shrink-0 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex flex-col justify-between">
+                  <div className="w-72 bg-slate-50/80 shrink-0 flex flex-col relative">
+                  <div className="p-2.5 overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden flex flex-col justify-between flex-1">
                     <div className="space-y-0.5">
                       <div className="px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
                         Select Department
                       </div>
-                      {(fullCategoryTree.length > 0 ? fullCategoryTree : staticCategoryNodes).map((categoryNode) => {
+                      {mergedDrawerCategories.map((categoryNode) => {
                         const iconDetails = getCategoryIconDetails(categoryNode.name);
                         const IconComp = iconDetails.icon;
-                        const currentCat = activeHeaderCategory || fullCategoryTree[0] || staticCategoryNodes[0];
+                        const currentCat = activeHeaderCategory || mergedDrawerCategories[0];
                         const isHovered = currentCat?.fullPath === categoryNode.fullPath;
                         const displayName = categoryNode.name.replace(/\b\w/g, (l: string) => l.toUpperCase());
 
@@ -1143,7 +1048,7 @@ export function Header() {
                               setActiveSubCategory(null);
                             }}
                             className={`flex items-center justify-between py-2 px-2.5 rounded-lg transition-all cursor-pointer ${isHovered
-                              ? 'bg-white shadow-xs border-l-4 border-[#E31837] text-[#E31837] font-extrabold border-y border-r border-slate-200/80'
+                              ? 'bg-white shadow-xs border-l-4 border-[#2563EB] text-[#2563EB] font-extrabold border-y border-r border-slate-200/80'
                               : 'text-slate-700 font-semibold hover:bg-slate-100/80'
                               }`}
                             onClick={() => {
@@ -1158,7 +1063,7 @@ export function Header() {
                               </div>
                               <span className="text-[11px] truncate font-bold">{displayName}</span>
                             </div>
-                            <ChevronRight className={`size-3 shrink-0 ${isHovered ? 'text-[#E31837] translate-x-0.5' : 'text-slate-300'} transition-transform`} />
+                            <ChevronRight className={`size-3 shrink-0 ${isHovered ? 'text-[#2563EB] translate-x-0.5' : 'text-slate-300'} transition-transform`} />
                           </div>
                         );
                       })}
@@ -1172,21 +1077,29 @@ export function Header() {
                           setIsHeaderCategoriesOpen(false);
                           setActiveSubCategory(null);
                         }}
-                        className="flex items-center justify-between py-2 px-2.5 rounded-lg bg-rose-50 hover:bg-[#E31837] text-[#E31837] hover:text-white font-extrabold text-[11px] transition-all cursor-pointer group shadow-2xs border border-rose-200/60 hover:border-[#E31837]"
+                        className="flex items-center justify-between py-2 px-2.5 rounded-lg bg-rose-50 hover:bg-[#2563EB] text-[#2563EB] hover:text-white font-extrabold text-[11px] transition-all cursor-pointer group shadow-2xs border border-rose-200/60 hover:border-[#2563EB]"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <Grid3x3 className="size-3.5 text-[#E31837] group-hover:text-white transition-colors shrink-0" />
+                          <Grid3x3 className="size-3.5 text-[#2563EB] group-hover:text-white transition-colors shrink-0" />
                           <span>View All Categories</span>
                         </div>
-                        <ArrowRight className="size-3 text-[#E31837] group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
+                        <ArrowRight className="size-3 text-[#2563EB] group-hover:text-white group-hover:translate-x-1 transition-all shrink-0" />
                       </Link>
                     </div>
+                  </div>
+                  {/* Scroll-more gradient indicator at bottom of left column */}
+                  <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-slate-100 to-transparent flex items-end justify-center pb-1.5">
+                    <div className="flex flex-col items-center gap-0.5 opacity-60">
+                      <ChevronDown className="size-3 text-slate-500 animate-bounce" />
+                      <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">More</span>
+                    </div>
+                  </div>
                   </div>
 
                   {/* Right Panel: Clean Subcategories Pill Card Grid (Full Width) */}
                   <div className="flex-1 p-5 sm:p-6 overflow-y-auto bg-white flex flex-col justify-between [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-slate-50">
                     {(() => {
-                      const currentCat = activeHeaderCategory || fullCategoryTree[0] || staticCategoryNodes[0];
+                      const currentCat = activeHeaderCategory || mergedDrawerCategories[0];
                       if (!currentCat) return null;
                       const displayName = currentCat.name.replace(/\b\w/g, (l: string) => l.toUpperCase());
 
@@ -1198,7 +1111,7 @@ export function Header() {
                               <div>
                                 <div className="flex items-center gap-2">
                                   <h3 className="font-extrabold text-slate-900 text-base sm:text-lg">{displayName}</h3>
-                                  <span className="bg-rose-50 text-[#E31837] text-[10px] font-extrabold px-2.5 py-0.5 rounded-md uppercase border border-rose-100">
+                                  <span className="bg-rose-50 text-[#2563EB] text-[10px] font-extrabold px-2.5 py-0.5 rounded-md uppercase border border-rose-100">
                                     Commercial Supplies
                                   </span>
                                 </div>
@@ -1210,7 +1123,7 @@ export function Header() {
                                   setIsHeaderCategoriesOpen(false);
                                   setActiveSubCategory(null);
                                 }}
-                                className="text-xs font-extrabold text-white bg-[#E31837] hover:bg-[#C41230] px-4.5 py-2 rounded-lg shadow-2xs transition-all hover:scale-105"
+                                className="text-xs font-extrabold text-white bg-[#2563EB] hover:bg-[#1D4ED8] px-4.5 py-2 rounded-lg shadow-2xs transition-all hover:scale-105"
                               >
                                 View All
                               </Link>
@@ -1243,15 +1156,15 @@ export function Header() {
                                           setActiveSubCategory(null);
                                         }}
                                         className={`flex items-center justify-between p-2.5 sm:p-3 rounded-lg border transition-all cursor-pointer ${isExpanded
-                                          ? 'bg-white border-[#E31837] shadow-md ring-1 ring-[#E31837]/20'
+                                          ? 'bg-white border-[#2563EB] shadow-md ring-1 ring-[#2563EB]/20'
                                           : 'bg-[#F8FAFC] hover:bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs'
                                           }`}
                                       >
-                                        <span className="font-extrabold text-xs text-slate-800 group-hover/pill:text-[#E31837] transition-colors truncate pr-1">
+                                        <span className="font-extrabold text-xs text-slate-800 group-hover/pill:text-[#2563EB] transition-colors truncate pr-1">
                                           {subName}
                                         </span>
                                         {hasSubItems && (
-                                          <ChevronRight className={`size-3.5 transition-transform duration-200 shrink-0 ${isExpanded ? 'text-[#E31837] rotate-90' : 'text-slate-600 group-hover/pill:text-[#E31837]'}`} />
+                                          <ChevronRight className={`size-3.5 transition-transform duration-200 shrink-0 ${isExpanded ? 'text-[#2563EB] rotate-90' : 'text-slate-600 group-hover/pill:text-[#2563EB]'}`} />
                                         )}
                                       </Link>
 
@@ -1272,7 +1185,7 @@ export function Header() {
                                                     setIsHeaderCategoriesOpen(false);
                                                     setActiveSubCategory(null);
                                                   }}
-                                                  className="flex items-center justify-between px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#E31837] hover:bg-white rounded-lg transition-colors"
+                                                  className="flex items-center justify-between px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#2563EB] hover:bg-white rounded-lg transition-colors"
                                                 >
                                                   <span>• {leafName}</span>
                                                   <ChevronRight className="size-3 text-slate-300" />
@@ -1294,7 +1207,7 @@ export function Header() {
                                 <Link
                                   href={`/products/c/${categoryToSlug(currentCat.fullPath)}`}
                                   onClick={() => setIsHeaderCategoriesOpen(false)}
-                                  className="inline-block px-5 py-2.5 bg-[#E31837] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#C41230] transition-colors"
+                                  className="inline-block px-5 py-2.5 bg-[#2563EB] text-white text-xs font-bold rounded-lg shadow-xs hover:bg-[#1D4ED8] transition-colors"
                                 >
                                   Shop {displayName} Products Now
                                 </Link>
@@ -1305,10 +1218,10 @@ export function Header() {
                           {/* Guarantee Footer */}
                           <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
                             <span className="flex items-center gap-2">
-                              <ShieldCheck className="size-4 text-[#E31837]" />
+                              <ShieldCheck className="size-4 text-[#2563EB]" />
                               Cost Plus 100 Guarantee — Total Commercial Pricing Transparency
                             </span>
-                            <a href="tel:1800151624" className="font-bold text-[#E31837] hover:underline flex items-center gap-1.5">
+                            <a href="tel:1800151624" className="font-bold text-[#2563EB] hover:underline flex items-center gap-1.5">
                               <Phone className="size-3.5" /> 1800 151 624
                             </a>
                           </div>
@@ -1338,14 +1251,14 @@ export function Header() {
                   value={searchQuery}
                   onChange={handleSearchInputChange}
                   onFocus={handleSearchInputFocus}
-                  className={`w-full h-11 pl-10 pr-24 text-xs sm:text-sm placeholder:text-slate-400 border focus:border-[#E31837] focus:ring-2 focus:ring-[#E31837]/30 outline-none font-medium rounded-xl transition-colors ${isScrolled
+                  className={`w-full h-11 pl-10 pr-24 text-xs sm:text-sm placeholder:text-slate-400 border focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/30 outline-none font-medium rounded-xl transition-colors ${isScrolled
                     ? 'bg-slate-50 text-slate-900 border-slate-300 focus:bg-white'
                     : 'bg-slate-800/90 text-white border-slate-700'
                     }`}
                 />
                 <button
                   type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-3.5 bg-[#E31837] hover:bg-[#C41230] text-white text-xs font-extrabold rounded-lg transition-colors cursor-pointer"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-xs font-extrabold rounded-lg transition-colors cursor-pointer"
                 >
                   Search
                 </button>
@@ -1392,7 +1305,7 @@ export function Header() {
                           {product.code && <p className="text-xs text-slate-500">Code: {product.code}</p>}
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <p className="text-xs text-[#E31837] font-semibold">View details →</p>
+                          <p className="text-xs text-[#2563EB] font-semibold">View details →</p>
                         </div>
                       </Link>
                     ))}
@@ -1437,7 +1350,7 @@ export function Header() {
                               onClick={() => setExpandedCategory(isExpanded ? null : category.fullPath)}
                             >
                               {isExpanded ? (
-                                <ChevronDown className="size-4 text-[#E31837]" />
+                                <ChevronDown className="size-4 text-[#2563EB]" />
                               ) : (
                                 <ChevronRight className="size-4" />
                               )}
@@ -1453,7 +1366,7 @@ export function Header() {
                                 key={subCat.fullPath}
                                 href={`/products/c/${categoryToSlug(subCat.fullPath)}`}
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="block p-2 hover:bg-slate-50 rounded text-sm text-slate-700 hover:text-[#E31837] transition-colors"
+                                className="block p-2 hover:bg-slate-50 rounded text-sm text-slate-700 hover:text-[#2563EB] transition-colors"
                               >
                                 {subCat.name}
                                 {subCat.productCount > 0 && (
@@ -1465,7 +1378,7 @@ export function Header() {
                               <Link
                                 href={`/products/c/${categoryToSlug(category.fullPath)}`}
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="block p-2 text-sm text-[#E31837] font-medium"
+                                className="block p-2 text-sm text-[#2563EB] font-medium"
                               >
                                 View All ({category.children.filter(subCat => subCat.enabled !== false).length})
                               </Link>
@@ -1486,7 +1399,7 @@ export function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors"
                   >
-                    <Home className="size-5 text-[#E31837]" />
+                    <Home className="size-5 text-[#2563EB]" />
                     <span className="font-medium">Home</span>
                   </Link>
 
@@ -1495,9 +1408,9 @@ export function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors"
                   >
-                    <BookOpen className="size-5 text-[#E31837]" />
+                    <BookOpen className="size-5 text-[#2563EB]" />
                     <span className="font-medium">
-                      Costplus <span className="text-[#E31837] font-black">$100</span> Catalogue
+                      Costplus <span className="text-[#2563EB] font-black">$100</span> Catalogue
                     </span>
                   </Link>
 
@@ -1506,17 +1419,17 @@ export function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors"
                   >
-                    <Mail className="size-5 text-[#E31837]" />
+                    <Mail className="size-5 text-[#2563EB]" />
                     <span className="font-medium">Contact Us</span>
                   </Link>
 
                   <a
                     href="tel:1800151624"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center gap-2 p-3 bg-[#E31837]/10 hover:bg-[#E31837]/20 rounded-lg transition-colors w-full text-left"
+                    className="flex items-center gap-2 p-3 bg-[#2563EB]/10 hover:bg-[#2563EB]/20 rounded-lg transition-colors w-full text-left"
                   >
-                    <Phone className="size-5 text-[#E31837]" />
-                    <span className="font-medium text-[#E31837]">Call 1800 151 624</span>
+                    <Phone className="size-5 text-[#2563EB]" />
+                    <span className="font-medium text-[#2563EB]">Call 1800 151 624</span>
                   </a>
 
                   <Link
@@ -1524,7 +1437,7 @@ export function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors"
                   >
-                    <Award className="size-5 text-[#E31837]" />
+                    <Award className="size-5 text-[#2563EB]" />
                     <span className="font-medium">Brands</span>
                   </Link>
 
@@ -1545,7 +1458,7 @@ export function Header() {
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors"
                     >
-                      <Grid3x3 className="size-5 text-[#E31837]" />
+                      <Grid3x3 className="size-5 text-[#2563EB]" />
                       <span className="font-medium">{brand.name}</span>
                     </Link>
                   ))}
@@ -1557,11 +1470,11 @@ export function Header() {
                     <div className="border-t pt-2 mt-2">
                       <p className="text-xs uppercase tracking-wide font-semibold text-slate-500 mb-2 px-3">My Account</p>
                       <Link
-                        href="/customer/dashboard"
+                        href={getDashboardUrl()}
                         onClick={() => setIsMobileMenuOpen(false)}
                         className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors"
                       >
-                        <User className="size-5 text-[#E31837]" />
+                        <User className="size-5 text-[#2563EB]" />
                         <span className="font-medium">Dashboard</span>
                       </Link>
                       <button
@@ -1582,7 +1495,7 @@ export function Header() {
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center gap-2 p-3 hover:bg-slate-50 rounded-lg transition-colors border-t pt-4 mt-2"
                   >
-                    <User className="size-5 text-[#E31837]" />
+                    <User className="size-5 text-[#2563EB]" />
                     <span className="font-medium">Login / Register</span>
                   </Link>
                 )}
@@ -1600,7 +1513,7 @@ export function Header() {
         )}
 
         {/* ── LEFT OFF-CANVAS CATEGORY DRAWER VIA PORTAL (ONLY FOR SCREENS < 1200px) ── */}
-        { mounted && createPortal(
+        {mounted && createPortal(
           <div
             className={`fixed inset-0 z-[99999] min-[1200px]:hidden flex transition-opacity duration-300 ${isCategoryDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
@@ -1618,9 +1531,9 @@ export function Header() {
                 }`}
             >
               {/* Header */}
-              <div className="bg-[#0F172A] text-white p-4 flex items-center justify-between border-b border-slate-800">
+              <div className="bg-[#1E3A5F] text-white p-4 flex items-center justify-between border-b border-slate-800">
                 <div className="flex items-center gap-2.5">
-                  <Menu className="size-5 text-[#E31837]" />
+                  <Menu className="size-5 text-[#2563EB]" />
                   <h3 className="font-extrabold text-sm uppercase tracking-wider">All Categories</h3>
                 </div>
                 <button
@@ -1632,6 +1545,7 @@ export function Header() {
               </div>
 
               {/* 3-Level Category Tree - Standard clean outline icons matching reference design */}
+              <div className="flex-1 relative overflow-hidden flex flex-col">
               <div className="flex-1 overflow-y-auto divide-y divide-slate-100 p-2.5 custom-scrollbar">
                 {mergedDrawerCategories.map((l1: any) => {
                   const displayName = l1.displayName || l1.name.replace(/\b\w/g, (l: string) => l.toUpperCase());
@@ -1655,9 +1569,9 @@ export function Header() {
                           onClick={() => setIsCategoryDrawerOpen(false)}
                           className="flex items-center gap-3.5 min-w-0 flex-1"
                         >
-                          <IconComponent className="size-5 text-slate-700 group-hover:text-[#E31837] shrink-0 transition-colors" />
+                          <IconComponent className="size-5 text-slate-700 group-hover:text-[#2563EB] shrink-0 transition-colors" />
 
-                          <span className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-[#E31837] transition-colors truncate">
+                          <span className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-[#2563EB] transition-colors truncate">
                             {displayName}
                           </span>
                         </Link>
@@ -1665,10 +1579,10 @@ export function Header() {
                         {hasL2Children && (
                           <button
                             onClick={(e) => toggleDrawerCategory(keyPath, e)}
-                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#E31837] hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-[#2563EB] hover:bg-slate-100 transition-colors shrink-0 cursor-pointer"
                             title="Expand subcategories"
                           >
-                            <ChevronRight className={`size-4 transition-transform duration-200 ${isL1Expanded ? 'rotate-90 text-[#E31837]' : ''}`} />
+                            <ChevronRight className={`size-4 transition-transform duration-200 ${isL1Expanded ? 'rotate-90 text-[#2563EB]' : ''}`} />
                           </button>
                         )}
                       </div>
@@ -1688,7 +1602,7 @@ export function Header() {
                                   <Link
                                     href={`/products/c/${categoryToSlug(l2.fullPath || l2.name || l2DisplayName)}`}
                                     onClick={() => setIsCategoryDrawerOpen(false)}
-                                    className="text-xs font-bold text-slate-800 group-hover:text-[#E31837] transition-colors truncate flex-1"
+                                    className="text-xs font-bold text-slate-800 group-hover:text-[#2563EB] transition-colors truncate flex-1"
                                   >
                                     {l2DisplayName}
                                     {l2.productCount > 0 && (
@@ -1699,9 +1613,9 @@ export function Header() {
                                   {hasL3Children && (
                                     <button
                                       onClick={(e) => toggleDrawerCategory(l2Key, e)}
-                                      className="p-1 rounded text-slate-400 hover:text-[#E31837] shrink-0 cursor-pointer"
+                                      className="p-1 rounded text-slate-400 hover:text-[#2563EB] shrink-0 cursor-pointer"
                                     >
-                                      <ChevronRight className={`size-3.5 transition-transform duration-200 ${isL2Expanded ? 'rotate-90 text-[#E31837]' : ''}`} />
+                                      <ChevronRight className={`size-3.5 transition-transform duration-200 ${isL2Expanded ? 'rotate-90 text-[#2563EB]' : ''}`} />
                                     </button>
                                   )}
                                 </div>
@@ -1715,7 +1629,7 @@ export function Header() {
                                           key={typeof l3 === 'string' ? l3 : l3.fullPath || l3.name}
                                           href={`/products/c/${categoryToSlug(typeof l3 === 'string' ? l3 : l3.fullPath || l3.name)}`}
                                           onClick={() => setIsCategoryDrawerOpen(false)}
-                                          className="block py-1 px-2 text-[11px] font-semibold text-slate-600 hover:text-[#E31837] hover:bg-slate-100 rounded transition-colors"
+                                          className="block py-1 px-2 text-[11px] font-semibold text-slate-600 hover:text-[#2563EB] hover:bg-slate-100 rounded transition-colors"
                                         >
                                           • {l3Name}
                                         </Link>
@@ -1725,7 +1639,7 @@ export function Header() {
                                         key={item}
                                         href={`/products/c/${categoryToSlug(item)}`}
                                         onClick={() => setIsCategoryDrawerOpen(false)}
-                                        className="block py-1 px-2 text-[11px] font-semibold text-slate-600 hover:text-[#E31837] hover:bg-slate-100 rounded transition-colors"
+                                        className="block py-1 px-2 text-[11px] font-semibold text-slate-600 hover:text-[#2563EB] hover:bg-slate-100 rounded transition-colors"
                                       >
                                         • {item}
                                       </Link>
@@ -1741,12 +1655,20 @@ export function Header() {
                   );
                 })}
               </div>
+              {/* Scroll-more gradient indicator */}
+              <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-white to-transparent flex items-end justify-center pb-2">
+                <div className="flex flex-col items-center gap-0.5 opacity-50">
+                  <ChevronDown className="size-3.5 text-slate-500 animate-bounce" />
+                  <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Scroll for more</span>
+                </div>
+              </div>
+              </div>
 
               <div className="p-3 bg-slate-50 border-t border-slate-200">
                 <Link
                   href="/products"
                   onClick={() => setIsCategoryDrawerOpen(false)}
-                  className="w-full flex items-center justify-center gap-2 bg-[#E31837] hover:bg-[#C41230] text-white py-2.5 px-4 rounded-xl text-xs font-bold transition-colors shadow-xs"
+                  className="w-full flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white py-2.5 px-4 rounded-xl text-xs font-bold transition-colors shadow-xs"
                 >
                   <Grid3x3 className="size-4" />
                   <span>View All Products</span>
@@ -1758,7 +1680,7 @@ export function Header() {
         )}
 
         {/* ── RIGHT OFF-CANVAS PROFILE & QUICK LINKS DRAWER VIA PORTAL (ABSOLUTE TOP LAYER z-[99999]) ── */}
-        { mounted && createPortal(
+        {mounted && createPortal(
           <div
             className={`fixed inset-0 z-[99999] flex justify-end transition-opacity duration-300 ${isProfileDrawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
               }`}
@@ -1773,9 +1695,9 @@ export function Header() {
               className={`relative w-80 max-w-[85vw] bg-white h-full max-h-screen shadow-2xl flex flex-col z-10 pb-16 min-[600px]:pb-0 transition-transform duration-300 ease-out ${isProfileDrawerOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
             >
-              <div className="bg-[#0F172A] text-white p-4 flex items-center justify-between border-b border-slate-800">
+              <div className="bg-[#1E3A5F] text-white p-4 flex items-center justify-between border-b border-slate-800">
                 <div className="flex items-center gap-2.5">
-                  <User className="size-5 text-[#E31837]" />
+                  <User className="size-5 text-[#2563EB]" />
                   <h3 className="font-extrabold text-sm uppercase tracking-wider">My Account &amp; Links</h3>
                 </div>
                 <button
@@ -1792,20 +1714,20 @@ export function Header() {
                   <h4 className="text-[11px] uppercase tracking-wider font-extrabold text-slate-400 mb-2 px-1">Account &amp; Cart</h4>
                   <div className="space-y-1 bg-slate-50 p-2 rounded-xl border border-slate-200/80">
                     <Link
-                      href={customer ? "/customer/dashboard" : "/customer/login"}
+                      href={customer ? getDashboardUrl() : "/customer/login"}
                       onClick={() => setIsProfileDrawerOpen(false)}
-                      className="flex items-center gap-3 p-2.5 hover:bg-white rounded-lg text-slate-800 hover:text-[#E31837] font-extrabold text-xs transition-colors"
+                      className="flex items-center gap-3 p-2.5 hover:bg-white rounded-lg text-slate-800 hover:text-[#2563EB] font-extrabold text-xs transition-colors"
                     >
-                      <User className="size-4.5 text-[#E31837]" />
+                      <User className="size-4.5 text-[#2563EB]" />
                       <span>{customer ? `${customer.firstName || customer.first_name || customer.name?.split(' ')[0] || 'My Account'} (Dashboard)` : 'Log In / Register'}</span>
                     </Link>
 
                     <Link
                       href="/cart"
                       onClick={() => setIsProfileDrawerOpen(false)}
-                      className="flex items-center gap-3 p-2.5 hover:bg-white rounded-lg text-slate-800 hover:text-[#E31837] font-extrabold text-xs transition-colors"
+                      className="flex items-center gap-3 p-2.5 hover:bg-white rounded-lg text-slate-800 hover:text-[#2563EB] font-extrabold text-xs transition-colors"
                     >
-                      <ShoppingCart className="size-4.5 text-[#E31837]" />
+                      <ShoppingCart className="size-4.5 text-[#2563EB]" />
                       <span>My Cart ({cartCount})</span>
                     </Link>
                   </div>
@@ -1815,24 +1737,24 @@ export function Header() {
                 <div>
                   <h4 className="text-[11px] uppercase tracking-wider font-extrabold text-slate-400 mb-2 px-1">Quick Links</h4>
                   <div className="space-y-1">
-                    <Link href="/" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#E31837] font-bold text-xs transition-colors">
-                      <Home className="size-4 text-[#E31837]" />
+                    <Link href="/" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#2563EB] font-bold text-xs transition-colors">
+                      <Home className="size-4 text-[#2563EB]" />
                       <span>Home</span>
                     </Link>
-                    <Link href="/products" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#E31837] font-bold text-xs transition-colors">
-                      <BookOpen className="size-4 text-[#E31837]" />
-                      <span>Costplus <span className="text-[#E31837] font-black">$100</span> Catalogue</span>
+                    <Link href="/products" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#2563EB] font-bold text-xs transition-colors">
+                      <BookOpen className="size-4 text-[#2563EB]" />
+                      <span>Costplus <span className="text-[#2563EB] font-black">$100</span> Catalogue</span>
                     </Link>
-                    <Link href="/contact" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#E31837] font-bold text-xs transition-colors">
-                      <Mail className="size-4 text-[#E31837]" />
+                    <Link href="/contact" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#2563EB] font-bold text-xs transition-colors">
+                      <Mail className="size-4 text-[#2563EB]" />
                       <span>Contact Us</span>
                     </Link>
-                    <Link href="/about" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#E31837] font-bold text-xs transition-colors">
-                      <FileText className="size-4 text-[#E31837]" />
+                    <Link href="/about" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#2563EB] font-bold text-xs transition-colors">
+                      <FileText className="size-4 text-[#2563EB]" />
                       <span>About Us</span>
                     </Link>
-                    <Link href="/brands" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#E31837] font-bold text-xs transition-colors">
-                      <Award className="size-4 text-[#E31837]" />
+                    <Link href="/brands" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#2563EB] font-bold text-xs transition-colors">
+                      <Award className="size-4 text-[#2563EB]" />
                       <span>Brands</span>
                     </Link>
                     <Link href="/products?multibuy=true" onClick={() => setIsProfileDrawerOpen(false)} className="flex items-center gap-3 p-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl text-amber-900 font-bold text-xs transition-colors">
@@ -1844,7 +1766,7 @@ export function Header() {
                         key={brand.id}
                         href={brand.path || `/brands/${brand.slug}?sort=priceHigh`}
                         onClick={() => setIsProfileDrawerOpen(false)}
-                        className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#E31837] font-bold text-xs transition-colors"
+                        className="flex items-center gap-3 p-2.5 hover:bg-slate-50 rounded-xl text-slate-800 hover:text-[#2563EB] font-bold text-xs transition-colors"
                       >
                         <ShieldCheck className="size-4 text-[#0284C7]" />
                         <span>{brand.name}</span>
@@ -1857,16 +1779,16 @@ export function Header() {
                 <div>
                   <h4 className="text-[11px] uppercase tracking-wider font-extrabold text-slate-400 mb-2 px-1">Contact &amp; Support</h4>
                   <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2.5">
-                    <a href="mailto:admin@costplus100.com.au" className="flex items-center gap-2.5 text-xs text-slate-700 hover:text-[#E31837] transition-colors">
-                      <Mail className="size-4 text-[#E31837] shrink-0" />
+                    <a href="mailto:admin@costplus100.com.au" className="flex items-center gap-2.5 text-xs text-slate-700 hover:text-[#2563EB] transition-colors">
+                      <Mail className="size-4 text-[#2563EB] shrink-0" />
                       <span className="font-semibold truncate">admin@costplus100.com.au</span>
                     </a>
                     <div className="flex items-center gap-2.5 text-xs text-slate-600">
                       <Clock className="size-4 text-slate-500 shrink-0" />
                       <span className="font-medium">Mon – Fri: 9:00 AM – 6:00 PM</span>
                     </div>
-                    <a href="tel:1800151624" className="flex items-center gap-2.5 text-xs font-black text-[#E31837]">
-                      <Phone className="size-4 text-[#E31837] shrink-0" />
+                    <a href="tel:1800151624" className="flex items-center gap-2.5 text-xs font-black text-[#2563EB]">
+                      <Phone className="size-4 text-[#2563EB] shrink-0" />
                       <span>1800 151 624</span>
                     </a>
 
@@ -1875,7 +1797,7 @@ export function Header() {
                         setIsProfileDrawerOpen(false);
                         setShowQuoteModal(true);
                       }}
-                      className="w-full flex items-center justify-center gap-2 bg-[#E31837] hover:bg-[#C41230] text-white py-2.5 px-4 rounded-xl text-xs font-extrabold transition-colors shadow-xs mt-2 cursor-pointer"
+                      className="w-full flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-white py-2.5 px-4 rounded-xl text-xs font-extrabold transition-colors shadow-xs mt-2 cursor-pointer"
                     >
                       <Phone className="size-4 text-white" />
                       <span>Get Quote</span>
@@ -1914,7 +1836,7 @@ export function Header() {
               setIsProfileDrawerOpen(false);
             }}
             className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all ${pathname === '/' && !isCategoryDrawerOpen && !isProfileDrawerOpen
-              ? 'text-[#E31837] font-extrabold scale-105'
+              ? 'text-[#2563EB] font-extrabold scale-105'
               : 'text-slate-500 hover:text-slate-900 font-semibold'
               }`}
           >
@@ -1930,7 +1852,7 @@ export function Header() {
               setIsProfileDrawerOpen(false);
             }}
             className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all ${pathname.startsWith('/products') && !isCategoryDrawerOpen && !isProfileDrawerOpen
-              ? 'text-[#E31837] font-extrabold scale-105'
+              ? 'text-[#2563EB] font-extrabold scale-105'
               : 'text-slate-500 hover:text-slate-900 font-semibold'
               }`}
           >
@@ -1945,7 +1867,7 @@ export function Header() {
               setIsCategoryDrawerOpen(prev => !prev);
             }}
             className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer ${isCategoryDrawerOpen || pathname === '/categories'
-              ? 'text-[#E31837] font-extrabold scale-105'
+              ? 'text-[#2563EB] font-extrabold scale-105'
               : 'text-slate-500 hover:text-slate-900 font-semibold'
               }`}
           >
@@ -1965,7 +1887,7 @@ export function Header() {
             <div className="relative">
               <ShoppingCart className="size-5" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 bg-[#E31837] text-white text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-2xs animate-in zoom-in-50">
+                <span className="absolute -top-1.5 -right-2.5 bg-[#2563EB] text-white text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-2xs animate-in zoom-in-50">
                   {cartCount}
                 </span>
               )}
@@ -1973,21 +1895,74 @@ export function Header() {
             <span className="text-[10px] tracking-tight">Cart</span>
           </button>
 
-          {/* 5. Profile */}
+          {/* 5. Profile / Account */}
           <button
             onClick={() => {
               setIsCategoryDrawerOpen(false);
-              setIsProfileDrawerOpen(false);
-              router.push('/profile');
+              if (customer) {
+                setIsProfileDrawerOpen(prev => !prev);
+              } else {
+                router.push('/customer/login');
+              }
             }}
-            className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer ${pathname === '/profile'
-              ? 'text-[#E31837] font-extrabold scale-105'
+            className={`flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl transition-all cursor-pointer ${isProfileDrawerOpen
+              ? 'text-[#2563EB] font-extrabold scale-105'
               : 'text-slate-500 hover:text-slate-900 font-semibold'
               }`}
           >
-            <User className="size-5" />
-            <span className="text-[10px] tracking-tight">Profile</span>
+            <div className="relative">
+              <User className="size-5" />
+              {customer && (
+                <span className="absolute -top-1 -right-1.5 w-2.5 h-2.5 bg-green-500 rounded-full border border-white" />
+              )}
+            </div>
+            <span className="text-[10px] tracking-tight max-w-[48px] truncate">
+              {customer
+                ? (customer.firstName || customer.first_name || customer.name?.split(' ')[0] || 'Account')
+                : 'Login'}
+            </span>
           </button>
+        </div>
+
+        {/* Layer 3: Sub-nav — white bg, always visible (unless scrolled) */}
+        <div className={`hidden lg:block w-full bg-white border-t border-slate-200 transition-all duration-300 overflow-hidden ${isScrolled ? 'max-h-0 opacity-0' : 'max-h-12 opacity-100'}`}>
+          <div className="max-w-7xl mx-auto px-4 lg:px-6 w-full flex items-center justify-between h-12">
+            <div className="flex items-center gap-1 h-full overflow-x-hidden">
+              {/* Browse Departments dark button — triggers mega menu */}
+              <div
+                className="relative shrink-0"
+                onMouseEnter={handleCategoriesMouseEnter}
+                onMouseLeave={handleCategoriesMouseLeave}
+              >
+                <button
+                  onClick={(e) => { e.stopPropagation(); setIsHeaderCategoriesOpen(prev => !prev); }}
+                  className="flex items-center gap-2 px-4 py-2 rounded-t bg-[#1E3A5F] hover:bg-[#1E293B] text-white text-[0.8125rem] font-bold transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[17px]">menu</span>
+                  <span>Browse Departments</span>
+                  <ChevronDown className={`size-3.5 transition-transform duration-200 ${isHeaderCategoriesOpen ? 'rotate-180' : ''}`} />
+                </button>
+              </div>
+              {/* Nav links */}
+              <nav className="flex items-center gap-0.5 h-full text-[0.8125rem] font-semibold ml-2">
+                {[
+                  { to: '/', label: 'Home' },
+                  { to: '/products', label: 'Full Catalogue' },
+                  { to: '/products?importSource=dropshipzone', label: "Today's Deals" },
+                  { to: '/products?sort=newest', label: 'New Arrivals' },
+                  { to: '/categories', label: 'All Categories' },
+                  { to: '/contact', label: 'Volume Quoting' },
+                  { to: '/orders', label: 'Track Order' },
+                ].map(({ to, label }) => (
+                  <Link key={label} href={to} className={`px-3 py-1 rounded h-full flex items-center whitespace-nowrap transition-colors ${pathname === to.split('?')[0] && (to === pathname || !to.includes('?')) ? 'text-[#2563EB] font-bold' : 'text-slate-600 hover:text-slate-900'}`}>{label}</Link>
+                ))}
+              </nav>
+            </div>
+            <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 shrink-0">
+              <span className="material-symbols-outlined text-[15px]" style={{color:'#059669'}}>local_shipping</span>
+              Direct Dispatch: SYD • MEL • BNE • PER
+            </div>
+          </div>
         </div>
 
       </header>

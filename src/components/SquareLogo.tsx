@@ -1,3 +1,4 @@
+'use client'
 // Square Payment Gateway Logo Components
 // Inline SVG for reliable rendering
 

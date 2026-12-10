@@ -1,6 +1,7 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react';
-import { Link } from 'next/navigation';
+;
 import { CheckCircle2, Star, Truck, ShoppingCart, Minus, Plus } from 'lucide-react';
 import { Product } from '../types/product';
 import { useCart } from '@/context/CartContext';

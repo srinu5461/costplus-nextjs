@@ -2,6 +2,7 @@
 import Link from 'next/link'
 // Return & Refund Policy Page - Customer return policy with admin-editable content & mobile responsive styling
 import { useState, useEffect } from 'react';
+;
 import { RefreshCw, Calendar, AlertCircle, CheckCircle2, ShieldCheck, Clock, ChevronRight, Mail, ArrowRight, Truck, RotateCcw } from 'lucide-react';
 import { projectId, publicAnonKey } from '@/lib/supabase';
 import { SEOHead } from '@/components/SEOHead';

@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
+;
 import { Home, X, ChevronRight } from 'lucide-react';
 import { useCMS } from '@/context/CMSContext';
 import type { CategoryNode } from '@/context/CMSContext';
@@ -21,7 +21,6 @@ export function CategoryNavigation() {
     return null;
   }
 
-  const [mounted, setMounted] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerHovered, setDrawerHovered] = useState<string | null>(null);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
@@ -39,8 +38,6 @@ export function CategoryNavigation() {
 
   const categoryTree = fullCategoryTree.length > 0 ? fullCategoryTree : staticCategoryNodes;
   const topLevelCategories = categoryTree.filter(cat => cat.enabled !== false);
-
-  useEffect(() => { setMounted(true); }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -153,7 +150,7 @@ export function CategoryNavigation() {
         so it sits OUTSIDE the header's stacking context (z-50).
         z-index 40 = above page content, below sticky header.
       */}
-      { mounted && hoveredNav && createPortal(
+      {hoveredNav && createPortal(
         <div
           className="fixed inset-0 bg-black/50 pointer-events-none transition-opacity duration-200"
           style={{ zIndex: 40 }}

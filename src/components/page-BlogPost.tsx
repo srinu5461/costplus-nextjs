@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState, useEffect } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams} from 'next/navigation';
 import { Calendar, User, Tag, ArrowLeft, ChevronRight } from 'lucide-react';
 
 const API_URL = `https://bqtzxoteoucvioxqgfpc.supabase.co/functions/v1/make-server-d1fbc049`;

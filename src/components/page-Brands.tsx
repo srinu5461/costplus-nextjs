@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useState, useMemo } from 'react';
-import { useRouter, useParams, useSearchParams } from 'next/navigation'
+import { useParams,  useRouter, useSearchParams } from 'next/navigation';
 import { ProductCard } from '@/components/ProductCard';
 import { useCMS } from '@/context/CMSContext';
 import { useProducts } from '@/hooks/useProducts';
@@ -258,8 +258,19 @@ export function Brands() {
   // SINGLE BRAND PAGE VIEW (/brands/:brandName)
   // ----------------------------------------------------
   if (brandName && selectedBrand) {
+    const singleBrandSchema = generateBreadcrumbSchema([
+      { name: 'Home', url: 'https://costplus100.com.au/' },
+      { name: 'Brands', url: 'https://costplus100.com.au/brands' },
+      { name: selectedBrand.name, url: `https://costplus100.com.au/brands/${encodeURIComponent(selectedBrand.name.toLowerCase())}` },
+    ]);
     return (
       <div className="min-h-screen bg-slate-50/80 w-full max-w-[100vw]">
+        <SEOHead
+          title={`${selectedBrand.name} Catering Equipment | Cost Plus 100`}
+          description={`Shop ${selectedBrand.productCount} ${selectedBrand.name} products at wholesale prices. Official commercial catering equipment with Australia-wide delivery.`}
+          canonical={`https://costplus100.com.au/brands/${encodeURIComponent(selectedBrand.name.toLowerCase())}`}
+          schema={singleBrandSchema}
+        />
         {/* Top Header Banner matching Products Page styling */}
         <div className="w-full bg-[#0F172A] text-white py-8 sm:py-10 mb-6 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 lg:px-6 w-full">

@@ -240,7 +240,7 @@ export function Contact() {
                 </div>
               </div>
               <img
-                src="/contact_us/mail.webp"
+                src="/contact_us/mail.png"
                 className="hidden sm:block w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0 opacity-90 group-hover:scale-105 transition-transform"
                 alt="Email Illustration"
               />
@@ -264,7 +264,7 @@ export function Contact() {
                 </div>
               </div>
               <img
-                src="/contact_us/map.webp"
+                src="/contact_us/map.png"
                 className="hidden sm:block w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0 opacity-90 group-hover:scale-105 transition-transform"
                 alt="Location Map Illustration"
               />

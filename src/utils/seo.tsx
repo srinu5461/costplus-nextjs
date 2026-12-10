@@ -86,6 +86,7 @@ export const fetchBannerImage = async (): Promise<string> => {
  * Updates all SEO meta tags in the document head
  */
 export const updateSEOTags = async (config: SEOConfig) => {
+  if (typeof document === 'undefined') return;
   const {
     title,
     description,
@@ -99,16 +100,16 @@ export const updateSEOTags = async (config: SEOConfig) => {
   const image = providedImage || await fetchBannerImage();
 
   // Update document title
-  document.title = title;
+  if (typeof document !== 'undefined') document.title = title;
 
   // Helper to update or create meta tag
   const updateMetaTag = (selector: string, content: string) => {
-    let tag = document.querySelector(selector);
+    let tag = typeof document !== 'undefined' && document.querySelector(selector);
     if (!tag) {
-      tag = document.createElement('meta');
+      tag = typeof document !== 'undefined' ? document.createElement('meta');
       const [attr, value] = selector.replace(/\[|\]/g, '').split('=');
       tag.setAttribute(attr, value.replace(/['"]/g, ''));
-      document.head.appendChild(tag);
+      typeof document !== 'undefined' && document.head.appendChild(tag);
     }
     tag.setAttribute('content', content);
   };
@@ -139,11 +140,11 @@ export const updateSEOTags = async (config: SEOConfig) => {
   updateMetaTag('meta[name="viewport"]', 'width=device-width, initial-scale=1.0');
 
   // Canonical URL
-  let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
+  let canonicalLink = typeof document !== 'undefined' && document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
   if (!canonicalLink) {
-    canonicalLink = document.createElement('link');
+    canonicalLink = typeof document !== 'undefined' ? document.createElement('link');
     canonicalLink.rel = 'canonical';
-    document.head.appendChild(canonicalLink);
+    typeof document !== 'undefined' && document.head.appendChild(canonicalLink);
   }
   canonicalLink.href = url;
 };

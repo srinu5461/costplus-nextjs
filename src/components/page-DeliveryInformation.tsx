@@ -2,6 +2,7 @@
 import Link from 'next/link'
 // Delivery Information Page - Formatted matching Terms & Conditions, Privacy Policy & Return Refund Policy design system
 import { useState, useEffect } from 'react';
+;
 import { Truck, Calendar, AlertCircle, Loader2, Clock, ShieldCheck, MapPin, ChevronRight, FileText, Mail, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { projectId, publicAnonKey } from '@/lib/supabase';
 import { SEOHead } from '@/components/SEOHead';

@@ -1,4 +1,5 @@
-import logoImage from 'figma:asset/1cd922824a5418f9ad0358d3fe1d474395d2a7ff.png';
+'use client'
+// removed static import;
 import { usePathname } from 'next/navigation';
 
 export function LoadingScreen() {

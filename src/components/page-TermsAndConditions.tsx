@@ -2,6 +2,7 @@
 import Link from 'next/link'
 // Terms and Conditions Page - Legal terms with admin-editable content & mobile responsive styling
 import { useState, useEffect } from 'react';
+;
 import { FileText, Calendar, AlertCircle, ShieldCheck, Clock, CheckCircle2, ChevronRight, Mail, ArrowRight, Menu } from 'lucide-react';
 import { projectId, publicAnonKey } from '@/lib/supabase';
 import { SEOHead } from '@/components/SEOHead';

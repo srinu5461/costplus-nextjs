@@ -1,16 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { useState } from 'react';
-import { usePathname } from "next/navigation";
+import { usePathname } from 'next/navigation';
 import { useCMS } from '@/context/CMSContext';
 import { QuoteModal } from './QuoteModal';
 import { categoryToSlug } from '@/utils/slugify';
 import { buildCategoryTree } from '@/utils/categoryTree';
 import {
-  
-  
-  
-  
+  Youtube,
   Mail,
   Phone,
   MapPin,
@@ -58,7 +55,7 @@ function BrandLogo() {
   return (
     <Link href="/" className="inline-block">
       <img
-        src="/logos/darklogo.webp"
+        src="/logos/darklogo.png"
         alt="Costplus100 Logo"
         className="h-11 sm:h-13 w-auto object-contain"
       />
@@ -156,215 +153,143 @@ const topCategories = FOOTER_CATEGORY_NAMES
   .filter(Boolean)
   .slice(0, 5);
     return (
-    <footer className="bg-[#0B1220] text-slate-300 w-full font-sans border-t border-slate-800/80">
+    <footer className="w-full bg-[#213145] text-[#eaf1ff] font-sans pb-20 min-[600px]:pb-0">
 
-      {/* ── PRE-FOOTER PROMO BANNER (HOMEPAGE ONLY) ── */}
-      {isHomePage && (
-        <div className="w-full relative overflow-hidden py-6 sm:py-8 flex items-center justify-center border-b border-slate-800/80 bg-[#070D18]">
-          {/* Background Image with Light Transparent Gradient Overlay */}
-          <div className="absolute inset-0 z-0">
-            <img
-              src="/images/prefooterkitchen.webp"
-              alt="Commercial Kitchen Background"
-              className="w-full h-full object-cover opacity-70 filter brightness-100"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#070D18]/65 via-[#070D18]/35 to-[#070D18]/65" />
-          </div>
+      {/* ── MAIN FOOTER GRID ── */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-12 pb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-white/10">
 
-          {/* Content Container */}
-          <div className="max-w-4xl mx-auto px-4 text-center z-10 relative flex flex-col items-center">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="w-6 h-[1.5px] bg-[#E31837]" />
-              <span className="text-[#E31837] text-[10px] sm:text-xs font-extrabold uppercase tracking-widest">
-                EQUIPPED FOR EXCELLENCE. BUILT FOR YOU.
-              </span>
-              <span className="w-6 h-[1.5px] bg-[#E31837]" />
+          {/* Col 1: About */}
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-[#2563EB] flex items-center justify-center">
+                <span className="material-symbols-outlined text-white" style={{ fontSize: 18 }}>storefront</span>
+              </div>
+              <span className="text-base font-bold text-white tracking-tight" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Cost Plus 100</span>
             </div>
-            <h2 className="text-lg sm:text-2xl font-extrabold text-white tracking-tight leading-tight mb-2">
-              Everything Your Kitchen Needs, <span className="text-[#E31837]">All in One Place</span>
-            </h2>
-            <p className="text-slate-400 text-xs sm:text-sm font-medium max-w-lg mb-4 leading-relaxed">
-              Premium catering equipment for every business. Quality you can trust. Service you can rely on.
+            <p className="text-xs text-[#eaf1ff]/75 leading-relaxed">
+              Australia's premier multi-supplier marketplace connecting 150,000+ wholesale and consumer products directly to trade, business, and enterprise buyers.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="tel:1800516246"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#E31837] hover:bg-[#C41230] text-white font-extrabold text-xs shadow-md transition-all hover:scale-105"
-              >
-                <Phone className="size-3.5 fill-white text-white" />
-                <span>1800 151 624</span>
+            <div className="pt-1 text-[11px] space-y-1 text-[#eaf1ff]/60">
+              <p>• ABN Registered (84 629 184 902)</p>
+              <p>• ATO Compliant Tax Invoicing</p>
+              <p>• Commercial Quality Assured</p>
+            </div>
+            <div className="flex items-center gap-2 pt-2">
+              <a href={footer.socialMedia?.facebook || '#'} target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+                className="size-8 rounded-full bg-white/10 hover:bg-[#2563EB] flex items-center justify-center transition-colors">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
               </a>
-              <button
-                type="button"
-                onClick={() => setShowQuoteModal(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-white font-extrabold text-xs backdrop-blur-md transition-all hover:scale-105 cursor-pointer"
-              >
-                <FileText className="size-3.5 text-slate-300" />
-                <span>Get Quote</span>
-              </button>
+              <a href={footer.socialMedia?.instagram || '#'} target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                className="size-8 rounded-full bg-white/10 hover:bg-[#2563EB] flex items-center justify-center transition-colors">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-5 h-5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+              </a>
+              <a href={footer.socialMedia?.linkedin || '#'} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
+                className="size-8 rounded-full bg-white/10 hover:bg-[#2563EB] flex items-center justify-center transition-colors">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+              </a>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* ── SECTION 1: MAIN FOOTER GRID ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-
-        {/* Top row: phone + social */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-6 border-b border-slate-800/60">
-          <div className="flex items-center gap-3">
-            <Phone className="size-4 text-[#E31837]" />
-            <a href={`tel:${(footer.phone || '1800 151 624').replace(/\s/g, '')}`} className="text-white font-extrabold text-base sm:text-lg hover:text-[#E31837] transition-colors tracking-tight">
-              Call Us : {footer.phone || '1800 151 624'}
-            </a>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <a href={footer.socialMedia?.facebook || '#'} target="_blank" rel="noopener noreferrer" aria-label=""
-              className="size-9 rounded-full bg-slate-800/90 hover:bg-[#E31837] text-slate-300 hover:text-white flex items-center justify-center transition-colors border border-slate-700/50">
-              < className="size-4" />
-            </a>
-            <a href={footer.socialMedia?.instagram || '#'} target="_blank" rel="noopener noreferrer" aria-label=""
-              className="size-9 rounded-full bg-slate-800/90 hover:bg-[#E31837] text-slate-300 hover:text-white flex items-center justify-center transition-colors border border-slate-700/50">
-              < className="size-4" />
-            </a>
-            <a href={footer.socialMedia?.linkedin || '#'} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"
-              className="size-9 rounded-full bg-slate-800/90 hover:bg-[#E31837] text-slate-300 hover:text-white flex items-center justify-center transition-colors border border-slate-700/50">
-              < className="size-4" />
-            </a>
-            <a href={footer.socialMedia?.youtube || '#'} target="_blank" rel="noopener noreferrer" aria-label="YouTube"
-              className="size-9 rounded-full bg-slate-800/90 hover:bg-[#E31837] text-slate-300 hover:text-white flex items-center justify-center transition-colors border border-slate-700/50">
-              < className="size-4" />
-            </a>
-          </div>
-        </div>
-
-        {/* Main columns: Quick Links | each top-level category as its own column */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-0 divide-x divide-slate-800/60">
-
-          {/* Column: Quick Links */}
-          <div className="space-y-3 px-6 first:pl-0">
-            <h3 className="text-xs font-black text-white uppercase tracking-wider">QUICK LINKS</h3>
-            <div className="w-5 h-0.5 bg-[#E31837]" />
-            <ul className="space-y-2.5 text-sm font-medium">
-              <li><Link href="/products" className="text-slate-400 hover:text-white transition-colors">All Products</Link></li>
-              <li><Link href="/delivery-information" className="text-slate-400 hover:text-white transition-colors">Delivery Info</Link></li>
-              <li><Link href="/about" className="text-slate-400 hover:text-white transition-colors">About Us</Link></li>
-              <li><Link href="/contact" className="text-slate-400 hover:text-white transition-colors">Contact Us</Link></li>
-              <li><Link href="/terms-and-conditions" className="text-slate-400 hover:text-white transition-colors">Terms &amp; Conditions</Link></li>
-              <li><Link href="/return-refund-policy" className="text-slate-400 hover:text-white transition-colors">Returns &amp; Refunds</Link></li>
-              <li><Link href="/warranty-repairs" className="text-slate-400 hover:text-white transition-colors">Warranty &amp; Repairs</Link></li>
-              <li><Link href="/privacy-policy" className="text-slate-400 hover:text-white transition-colors">Privacy Policy</Link></li>
-              <li><Link href="/faq" className="text-slate-400 hover:text-white transition-colors">FAQs</Link></li>
-              <li>
-                <a href={`mailto:${footer.email || 'info@costplus100.com.au'}`} className="text-slate-400 hover:text-white transition-colors flex items-center gap-1">
-                  <Mail className="size-3 text-[#E31837]" />{footer.email || 'info@costplus100.com.au'}
-                </a>
-              </li>
-              <li>
-                <span className="text-slate-500 flex items-start gap-1 text-[11px]">
-                  <MapPin className="size-3 text-[#E31837] mt-0.5 shrink-0" />{footer.address || '5/14 Latham Street, Botany NSW 2019'}
-                </span>
-              </li>
-              <li><Link href="/admin/login" className="text-slate-600 hover:text-slate-400 transition-colors flex items-center gap-1 text-[11px] pt-1"><Lock className="size-3 text-[#E31837]" />Admin Login</Link></li>
+          {/* Col 2: Reseller & Supplier Hub */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Reseller &amp; Supplier Hub</h4>
+            <div className="w-5 h-0.5 bg-[#2563EB]" />
+            <ul className="space-y-2 text-xs text-[#eaf1ff]/75">
+              <li><Link href="/register/reseller" className="hover:text-[#68dba9] transition-colors">Become a Reseller (Apply for Wholesale Pricing)</Link></li>
+              <li><Link href="/register/supplier" className="hover:text-[#68dba9] transition-colors">Become a Supplier (Sell on Cost Plus 100)</Link></li>
+              <li><Link href="/reseller/dashboard" className="hover:text-[#68dba9] transition-colors">Reseller API &amp; CSV Feeds</Link></li>
+              <li><span className="text-[#eaf1ff]/50">Blind Dropship Invoicing</span></li>
+              <li><Link href="/customer/login" className="hover:text-[#68dba9] transition-colors">Supplier Portal Login</Link></li>
+              <li><Link href="/admin/login" className="hover:text-[#eaf1ff]/60 transition-colors text-[#eaf1ff]/40 flex items-center gap-1"><Lock className="size-3" />Admin Login</Link></li>
             </ul>
           </div>
 
-          {/* One column per top-level category */}
-          {topCategories.length > 0 ? topCategories.slice(0, 4).map((cat: any) => (
-            <div key={cat.id} className="space-y-3 px-6">
-              <Link
-                href={`/products/c/${categoryToSlug(cat.fullPath || cat.slug)}`}
-                className="text-xs font-black text-white uppercase tracking-wider hover:text-[#E31837] transition-colors block leading-tight"
-              >
-                {cat.name}
-              </Link>
-              <div className="w-5 h-0.5 bg-[#E31837]" />
-              <ul className="space-y-2.5 text-sm font-medium">
-                {cat.children && cat.children.slice(0, 8).map((child: any) => (
-                  <li key={child.id}>
-                    <Link
-                      href={`/products/c/${categoryToSlug(child.fullPath || child.slug)}`}
-                      className="text-slate-400 hover:text-white transition-colors leading-snug block"
-                    >
-                      {child.name}
-                    </Link>
-                  </li>
-                ))}
-                {cat.children && cat.children.length > 8 && (
-                  <li>
-                    <Link
-                      href={`/products/c/${categoryToSlug(cat.fullPath || cat.slug)}`}
-                      className="text-[#E31837] hover:text-red-400 transition-colors text-xs font-bold"
-                    >
-                      View all →
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </div>
-          )) : (
-            <div className="space-y-3 px-6">
-              <h3 className="text-xs font-black text-white uppercase tracking-wider">CATEGORIES</h3>
-              <div className="w-5 h-0.5 bg-[#E31837]" />
-              <Link href="/products" className="text-slate-400 hover:text-white transition-colors text-sm">All Products</Link>
-            </div>
-          )}
+          {/* Col 3: Sourcing Departments */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Sourcing Departments</h4>
+            <div className="w-5 h-0.5 bg-[#2563EB]" />
+            <ul className="space-y-2 text-xs text-[#eaf1ff]/75">
+              <li><Link href="/products" className="hover:text-white transition-colors">Commercial Catering Equipment</Link></li>
+              <li><Link href="/products" className="hover:text-white transition-colors">Refrigeration &amp; Ovens</Link></li>
+              <li><Link href="/products?importSource=dropshipzone" className="hover:text-white transition-colors">Home &amp; Living Dropship</Link></li>
+              <li><span className="hover:text-white transition-colors cursor-pointer">Hotel &amp; Hospitality Bedding</span></li>
+              <li><span className="hover:text-white transition-colors cursor-pointer">Warewashing &amp; Benches</span></li>
+              <li><span className="hover:text-white transition-colors cursor-pointer">Tools &amp; Facility Hygiene</span></li>
+              {topCategories.slice(0, 2).map((cat: any) => (
+                <li key={cat.id}>
+                  <Link href={`/products/c/${categoryToSlug(cat.fullPath || cat.slug)}`} className="hover:text-white transition-colors">{cat.name}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
 
+          {/* Col 4: Customer & Trade Care */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Customer &amp; Trade Care</h4>
+            <div className="w-5 h-0.5 bg-[#2563EB]" />
+            <ul className="space-y-2 text-xs text-[#eaf1ff]/75">
+              <li><Link href="/delivery-information" className="hover:text-white transition-colors">Order Tracking &amp; Consignments</Link></li>
+              <li><Link href="/delivery-information" className="hover:text-white transition-colors">Shipping &amp; Delivery Zones</Link></li>
+              <li><Link href="/contact" className="hover:text-white transition-colors">Square / Stripe / Direct Bank Transfer</Link></li>
+              <li><Link href="/return-refund-policy" className="hover:text-white transition-colors">Warranty &amp; Commercial Returns</Link></li>
+              <li><Link href="/terms-and-conditions" className="hover:text-white transition-colors">ATO Compliant Tax Invoice Info</Link></li>
+              <li><Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
+              <li><Link href="/faq" className="hover:text-white transition-colors">FAQs</Link></li>
+              <li>
+                <a href={`mailto:${footer.email || 'admin@costplus100.com.au'}`} className="hover:text-white transition-colors flex items-center gap-1">
+                  <Mail className="size-3 text-[#68dba9]" />{footer.email || 'admin@costplus100.com.au'}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Col 5: Logistics & Warehouses */}
+          <div className="space-y-3">
+            <h4 className="text-sm font-bold text-white" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>Logistics &amp; Warehouses</h4>
+            <div className="w-5 h-0.5 bg-[#2563EB]" />
+            <p className="text-xs text-[#eaf1ff]/70">Rapid dispatch directly from strategic Australian fulfilment hubs:</p>
+            <ul className="space-y-2 text-xs text-[#eaf1ff]/75">
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#68dba9]" style={{ fontSize: 15 }}>warehouse</span>
+                Eastern Creek NSW 2766
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#68dba9]" style={{ fontSize: 15 }}>warehouse</span>
+                Truganina VIC 3029
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#68dba9]" style={{ fontSize: 15 }}>warehouse</span>
+                Pinkenba QLD 4008
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#68dba9]" style={{ fontSize: 15 }}>local_shipping</span>
+                Direct Depot Dispatch Network
+              </li>
+            </ul>
+            <div className="pt-2 space-y-1 text-xs text-[#eaf1ff]/60">
+              <p className="font-semibold text-[#eaf1ff]/80">Secure Payments</p>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <img src="/pyamentimages/visa.png" alt="Visa" className="h-5 object-contain rounded" />
+                <img src="/pyamentimages/mastercard.png" alt="Mastercard" className="h-5 object-contain rounded" />
+                <img src="/pyamentimages/amercianexpress.png" alt="Amex" className="h-5 object-contain rounded" />
+                <img src="/pyamentimages/gpay.png" alt="Google Pay" className="h-5 object-contain rounded" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-[#eaf1ff]/50">
+          <p>&copy; {new Date().getFullYear()} Cost Plus 100 Australia Pty Ltd • ABN 84 629 184 902 • All Prices AUD inc GST unless toggled.</p>
+          <div className="flex items-center gap-4 flex-wrap justify-center">
+            <Link href="/terms-and-conditions" className="hover:text-[#eaf1ff] transition-colors">Terms of Trade</Link>
+            <Link href="/privacy-policy" className="hover:text-[#eaf1ff] transition-colors">Privacy Policy</Link>
+            <span className="hover:text-[#eaf1ff] transition-colors cursor-pointer">Commercial Wholesale Agreement</span>
+            <span className="hover:text-[#eaf1ff] transition-colors cursor-pointer">Security &amp; Payments</span>
+          </div>
         </div>
       </div>
-
-      {/* ── SECTION 3: BOTTOM BAR (Shipping, Payments, Copyright) ── */}
-      <div className="w-full border-t border-slate-800/80 bg-[#070D18]/50 pb-20 min-[600px]:pb-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-6">
-
-          {/* Shipping Partners (COPE Sensitive Freight + StarTrack ONLY - Compact) */}
-          <div className="flex items-center gap-2.5 flex-wrap justify-center lg:justify-start">
-            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              SHIPPING PARTNERS
-            </span> <img src="https://simcogroup.com.au/copelogo_icon.png" alt="Cope Sensitive Freight" className="h-8 object-contain" />
-
-            <div className="flex items-center gap-2">
-              <div className="bg-white rounded-md px-2 py-1 flex items-center justify-center min-w-[110px] h-7 shadow-xs">
-                <COPELogo className="h-5.5 w-full" />
-              </div>
-              <div className="bg-white rounded-md px-2 py-1 flex items-center justify-center min-w-[95px] h-7 shadow-xs">
-                <StarTrackLogo className="h-5 w-full" />
-              </div>
-            </div>
-          </div>
-
-          <div className="hidden lg:block h-5 w-px bg-slate-800" />
-
-          {/* Secure Payments (Compact Payment Images) */}
-          <div className="flex items-center gap-2.5 flex-wrap justify-center lg:justify-start">
-            <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              SECURE PAYMENTS
-            </span>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <img src="/pyamentimages/visa.webp" alt="Visa" className="h-6.5 object-contain rounded px-0.5" />
-              <img src="/pyamentimages/mastercard.webp" alt="Mastercard" className="h-6.5 object-contain rounded px-0.5" />
-              <img src="/pyamentimages/amercianexpress.webp" alt="American Express" className="h-6.5 object-contain rounded px-0.5" />
-              <div className="bg-slate-800 border border-slate-700 rounded-md px-1.5 py-0.5 flex items-center h-6.5">
-                <SquareLogoWhite className="h-5 w-auto" />
-              </div>
-              <img src="/pyamentimages/gpay.webp" alt="Google Pay" className="h-6.5 object-contain rounded px-0.5" />
-            </div>
-          </div>
-
-          <div className="hidden lg:block h-6 w-px bg-slate-800" />
-
-          {/* Copyright + ABN */}
-          <div className="text-center lg:text-right">
-            <p className="text-xs text-slate-400 font-medium">
-              &copy; {new Date().getFullYear()} <span className="text-[#E31837] font-bold">CostPlus100</span>. All rights reserved.
-            </p>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5">ABN 21 152 496 826</p>
-          </div>
-
-        </div>
-      </div>
-    </div>
 
       <QuoteModal open={showQuoteModal} onClose={() => setShowQuoteModal(false)} />
     </footer>

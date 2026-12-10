@@ -1,8 +1,10 @@
 'use client'
 import Link from 'next/link'
 import { useState, useMemo, useEffect } from 'react';
-import { useRouter, useParams, useSearchParams } from 'next/navigation'
+import { useSearchParams, useParams, useRouter, usePathname } from 'next/navigation';
 import { ProductCard } from '@/components/ProductCard';
+import { QuickViewDrawer } from '@/components/QuickViewDrawer';
+import type { Product as ProductType } from '../types/product';
 import { MultiBuyEquipmentCard } from '@/components/MultiBuyEquipmentCard';
 import { useCMS } from '@/context/CMSContext';
 import type { CategoryNode } from '@/context/CMSContext';
@@ -53,21 +55,55 @@ export function Products() {
 
   // ✅ SMART FALLBACK: Use CDN if available, otherwise use CMS products
   const cmsProducts = data.products || [];
-  const products = (productsFromCDN && productsFromCDN.length > 0)
+  const baseProducts = (productsFromCDN && productsFromCDN.length > 0)
     ? productsFromCDN
     : cmsProducts;
+
+  // Fetch approved supplier products and merge them in
+  const [supplierProducts, setSupplierProducts] = useState<ProductType[]>([]);
+  useEffect(() => {
+    const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-d1fbc049`;
+    fetch(`${API_URL}/supplier-products`, { headers: { Authorization: `Bearer ${publicAnonKey}` } })
+      .then(r => r.ok ? r.json() : { products: [] })
+      .then(data => {
+        const approved = (data.products || []).filter((p: any) => p.status === 'approved');
+        const mapped: ProductType[] = approved.map((p: any) => ({
+          id: p.id,
+          code: p.sku,
+          sku: p.sku,
+          name: p.name,
+          category: p.category || 'Other',
+          description: p.description || '',
+          features: [],
+          price: p.rrp || p.price,
+          image: (Array.isArray(p.images) ? p.images[0] : '') || '',
+          allImages: Array.isArray(p.images) ? p.images : [],
+          inStock: (p.stockQty ?? 0) > 0,
+          stockQuantity: p.stockQty || 0,
+          rating: 0,
+          brand: p.supplierName || '',
+          importSource: 'supplier',
+          supplierId: p.supplierId,
+          supplierProductId: p.id,
+        }));
+        setSupplierProducts(mapped);
+      })
+      .catch(() => {});
+  }, []);
+
+  const products = useMemo(() => {
+    if (supplierProducts.length === 0) return baseProducts;
+    const supplierIds = new Set(supplierProducts.map((p: any) => p.id));
+    return [...baseProducts.filter((p: any) => !supplierIds.has(p.id)), ...supplierProducts];
+  }, [baseProducts, supplierProducts]);
 
   // Show loading skeleton while we have nothing to show yet
   const hasAnyProducts = products.length > 0;
   const loading = cmsLoading || (productsLoading && !hasAnyProducts);
   const searchParams = useSearchParams();
-  const setSearchParams = (params: Record<string, string>) => {
-    const url = new URL(window.location.href);
-    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-    router.push(url.pathname + '?' + url.searchParams.toString());
-  };
-  const { categorySlug } = useParams();
   const router = useRouter();
+  const params = useParams();
+  const categorySlug = params?.category as string | undefined;
 
   // Special brand slugs map to dynamic filters (SEO-friendly clean URLs)
   const BRAND_SLUG_MAP: Record<string, { importSource?: string; brandSearch?: string; title: string }> = {
@@ -77,18 +113,24 @@ export function Products() {
   };
   const brandSlugConfig = categorySlug ? BRAND_SLUG_MAP[categorySlug] : null;
 
-  // Convert slug to category name if using slug-based URL (skip for brand slugs)
   const categoryFromSlug = categorySlug && !brandSlugConfig
     ? slugToCategory(categorySlug, data.categoryTree || [])
     : null;
 
   const categoryParam = categoryFromSlug || (brandSlugConfig ? 'All Equipment' : searchParams.get('category') || 'All Equipment');
-  const sectionParam = searchParams.get('section'); // Get section filter
-  const searchParam = searchParams.get('search') || ''; // Get search from URL
-  const multibuyParam = searchParams.get('multibuy') === 'true'; // Multi-buy filter
+  const sectionParam = searchParams.get('section');
+  const searchParam = searchParams.get('search') || '';
+  const multibuyParam = searchParams.get('multibuy') === 'true';
   const importSourceParam = searchParams.get('importSource') || (brandSlugConfig?.importSource ?? '');
   const brandSearchParam = brandSlugConfig?.brandSearch ?? '';
-  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
+  const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam);
+
+  // Re-resolve slug → full category path once CMS tree loads
+  useEffect(() => {
+    if (!categorySlug) return;
+    const resolved = slugToCategory(categorySlug, data.categoryTree || []);
+    if (resolved) setSelectedCategory(resolved);
+  }, [categorySlug, data.categoryTree]);
   const [searchQuery, setSearchQuery] = useState(searchParam); // Initialize with URL param
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
@@ -121,6 +163,7 @@ export function Products() {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [showDesktopFilters, setShowDesktopFilters] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [quickViewProduct, setQuickViewProduct] = useState<ProductType | null>(null);
 
   // Debug logging
   useEffect(() => {
@@ -188,13 +231,12 @@ export function Products() {
     return sectionsConfig.find(s => s.id === sectionId);
   };
 
-  // Sync selectedCategory with URL parameter (handles nav bar links changing the URL)
+  // Reset filters when multibuy changes
   useEffect(() => {
-    setSelectedCategory(categoryParam);
     setCurrentPage(1);
     setSelectedBrands(new Set());
     setShowInStockOnly(false);
-  }, [categoryParam, multibuyParam]);
+  }, [multibuyParam]);
 
   // Sync searchQuery with URL parameter
   useEffect(() => {
@@ -206,7 +248,7 @@ export function Products() {
       setSelectedCategory('All Equipment');
       // Also update URL to remove category parameter
       if (categoryParam !== 'All Equipment') {
-        setSearchParams({ search: newSearchQuery });
+        const params = new URLSearchParams(); params.set("search", newSearchQuery); router.replace("?" + params.toString());
       }
     }
   }, [searchParam]);
@@ -218,12 +260,7 @@ export function Products() {
 
   const hasTreeData = categoryTree.length > 0;
 
-  // Auto-expand all L1 categories when the tree first loads
-  useEffect(() => {
-    if (categoryTree.length > 0 && expandedCategories.size === 0 && selectedCategory === 'All Equipment') {
-      setExpandedCategories(new Set(categoryTree.map(n => n.fullPath)));
-    }
-  }, [categoryTree]);
+  // Do NOT auto-expand on load — only expand when user clicks or a category is selected
 
   // Helper: Build a comprehensive map from category IDs, codes, paths, and names to fullPaths
   const categoryIdToPath = useMemo(() => {
@@ -316,10 +353,6 @@ export function Products() {
     }
   };
 
-  // Sync selectedCategory with URL parameter
-  useEffect(() => {
-    setSelectedCategory(categoryParam);
-  }, [categoryParam]);
 
   // Auto-expand the tree to show the selected category
   useEffect(() => {
@@ -448,6 +481,7 @@ export function Products() {
         if (p.category) candidatePaths.push(String(p.category));
         if (p.wholePath) candidatePaths.push(String(p.wholePath));
         if (p.categoryName) candidatePaths.push(String(p.categoryName));
+        if (p.categoryPath) candidatePaths.push(String(p.categoryPath));
 
         // Evaluate matches for each candidate path
         for (const cand of candidatePaths) {
@@ -681,6 +715,7 @@ export function Products() {
 
   const handleCategoryChange = (category: string) => {
     setSelectedCategory(category);
+    setCurrentPage(1);
     if (category === 'All Equipment') {
       router.push(multibuyParam ? '/products?multibuy=true' : '/products');
     } else {
@@ -750,40 +785,19 @@ export function Products() {
       };
     }
 
-    const category = selectedCategory === 'All Equipment' ? 'Commercial Catering Equipment' : selectedCategory;
+    const category = selectedCategory === 'All Equipment' ? 'All Products' : selectedCategory;
     const lastCategory = category.split(' > ').pop() || category;
 
-    // Category-specific keywords mapping
-    const categoryKeywords: Record<string, string> = {
-      'refrigeration': 'commercial refrigerators, fridges, freezers, cold storage, display chillers',
-      'cooking': 'commercial ovens, ranges, grills, fryers, cooking equipment',
-      'oven': 'commercial ovens, convection ovens, combi ovens, pizza ovens, bakery ovens',
-      'dishwash': 'commercial dishwashers, glasswashers, warewashing, kitchen dishwashing',
-      'preparation': 'food prep equipment, work tables, cutting boards, prep stations',
-      'food service': 'serving equipment, buffet equipment, food display, catering supplies',
-      'beverage': 'coffee machines, beverage dispensers, drink equipment, bar equipment',
-      'storage': 'shelving, storage containers, racking, kitchen storage',
-      'cookware': 'pots, pans, commercial cookware, kitchen utensils'
-    };
-
-    // Find matching keywords
-    let specificKeywords = '';
-    for (const [key, keywords] of Object.entries(categoryKeywords)) {
-      if (lastCategory.toLowerCase().includes(key)) {
-        specificKeywords = keywords;
-        break;
-      }
-    }
-
-    const baseKeywords = `${lastCategory}, commercial catering equipment, catering equipment sydney, catering equipment melbourne, catering equipment brisbane, restaurant equipment, hospitality equipment, professional kitchen equipment`;
-    const fullKeywords = specificKeywords ? `${specificKeywords}, ${baseKeywords}` : baseKeywords;
+    const baseKeywords = `${lastCategory}, wholesale australia, dropship australia, trade prices, buy wholesale, reseller australia, cost plus 100`;
 
     return {
       title: selectedCategory === 'All Equipment'
-        ? 'Commercial Catering Equipment Australia - Restaurant & Kitchen Supplies'
-        : `${lastCategory} - Commercial Catering Equipment Sydney, Melbourne, Brisbane`,
-      description: `Professional ${lastCategory.toLowerCase()} for commercial kitchens in Sydney, Melbourne, Brisbane, Perth, and Adelaide. ${specificKeywords ? `Including ${specificKeywords.split(',').slice(0, 3).join(',')}. ` : ''}Quality equipment at competitive prices with Australia-wide delivery. Shop online today.`,
-      keywords: fullKeywords
+        ? 'All Products — 150,000+ SKUs | Cost Plus 100 Wholesale & Dropship'
+        : `${lastCategory} — Wholesale & Dropship Australia | Cost Plus 100`,
+      description: selectedCategory === 'All Equipment'
+        ? "Browse 150,000+ wholesale & dropship products across commercial kitchen, furniture, home living, bedding, outdoor & more. Trade prices. Australia-wide delivery. Nisbets • Dropshipzone • Commercial Direct."
+        : `Shop ${lastCategory.toLowerCase()} at wholesale trade prices. Australia-wide delivery. Reseller-friendly with blind dropship available.`,
+      keywords: baseKeywords
     };
   };
 
@@ -1056,11 +1070,11 @@ export function Products() {
       <div key={node.fullPath} className="w-full">
         <div
           onClick={handleSelectCategory}
-          className={`group flex items-center justify-between w-full py-2 px-3 rounded-xl transition-all cursor-pointer select-none text-xs font-bold ${isSelected
-            ? 'bg-[#E31837] text-white shadow-xs'
+          className={`group flex items-center justify-between w-full py-2.5 px-3 rounded-xl transition-all cursor-pointer select-none text-sm font-semibold ${isSelected
+            ? 'bg-[#2563EB] text-white shadow-md ring-2 ring-[#2563EB]/30'
             : isBrandHighlighted
             ? 'bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100'
-            : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/90'
+            : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
             }`}
         >
           <div className="flex items-center gap-2 min-w-0 flex-1 pr-2">
@@ -1073,18 +1087,18 @@ export function Products() {
                 title={isExpanded ? "Collapse" : "Expand"}
               >
                 {isExpanded ? (
-                  <ChevronDown className="size-3.5 stroke-[2.5]" />
+                  <ChevronDown className="size-4 stroke-[2.5]" />
                 ) : (
-                  <ChevronRight className="size-3.5 stroke-[2.5]" />
+                  <ChevronRight className="size-4 stroke-[2.5]" />
                 )}
               </button>
             )}
-            <span className="truncate leading-snug">{node.name}</span>
+            <span className="leading-snug">{node.name}</span>
           </div>
 
-          <span className={`text-[10px] font-extrabold shrink-0 px-1.5 py-0.5 rounded-md ${isSelected
-            ? 'bg-white/20 text-white'
-            : 'text-slate-400 group-hover:text-slate-600 bg-slate-100'
+          <span className={`text-[11px] font-bold shrink-0 px-2 py-0.5 rounded-md ${isSelected
+            ? 'bg-white/25 text-white'
+            : 'text-slate-500 group-hover:text-slate-700 bg-slate-100'
             }`}>
             {count}
           </span>
@@ -1092,7 +1106,7 @@ export function Products() {
 
         {/* Recursively render children with a delicate left border connector line */}
         {hasChildren && isExpanded && (
-          <div className="border-l-2 border-slate-200/60 ml-4 pl-2 space-y-1 mt-1 mb-1">
+          <div className="border-l-2 border-slate-200 ml-4 pl-2 space-y-1 mt-1 mb-1">
             {node.children.map((child) => (
               <CategoryTreeNode key={child.fullPath} node={child} level={level + 1} isMobile={isMobile} onSelect={onSelect} />
             ))}
@@ -1253,11 +1267,11 @@ export function Products() {
               setShowMobileFilters(true);
             }}
             className={`px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 transition-all cursor-pointer ${showDesktopFilters
-              ? 'bg-[#0F172A] text-white shadow-xs hover:bg-[#E31837]'
+              ? 'bg-[#0F172A] text-white shadow-xs hover:bg-[#2563EB]'
               : 'bg-white hover:bg-slate-100 text-slate-800 border border-slate-200'
               }`}
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#E31837]" />
+            <SlidersHorizontal className="w-4 h-4 text-[#2563EB]" />
             <span>Filters</span>
           </button>
 
@@ -1325,144 +1339,217 @@ export function Products() {
           {/* Conditional Desktop Sidebar Filters */}
           {showDesktopFilters && (
             <aside className="hidden lg:block w-80 shrink-0">
-              <div className="space-y-4 sticky top-20 pb-10 pt-0">
+              <div className="flex flex-col gap-3 sticky top-24 pb-10">
 
-                {/* Search Box in Left Sidebar - Flush alignment with top of product grid */}
-                <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-                  <Input
-                    type="text"
-                    placeholder="Search within products..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 h-10 text-sm bg-white border-slate-200 focus-visible:ring-1 focus-visible:ring-[#E31837] focus-visible:border-[#E31837] rounded-xl shadow-xs transition-all font-medium"
-                  />
-                  {searchQuery && (
-                    <button
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#E31837] transition-colors bg-slate-100 hover:bg-slate-200 rounded-full p-1 cursor-pointer"
-                      onClick={() => setSearchQuery('')}
-                    >
-                      <X className="size-3" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Categories Card */}
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition-all">
-                  <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
-                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Categories</h3>
-                    <span className="text-[10px] font-extrabold text-[#E31837] bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
-                      {categoryTree.length} Main
-                    </span>
+                {/* Quick Stats Bento Micro-Card */}
+                <div className="bg-[#F8FAFC] p-4 rounded shadow-sm border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-[#565e74] uppercase tracking-wider">
+                    <span>Unified Commerce Metrics</span>
+                    <span className="material-symbols-outlined text-[16px] text-[#2563EB]">analytics</span>
                   </div>
-
-                  <div className="space-y-1 max-h-[380px] overflow-y-auto overflow-x-hidden pr-1.5 custom-scrollbar">
-                    {/* All Equipment */}
-                    <div
-                      onClick={() => handleCategoryChange('All Equipment')}
-                      className={`flex items-center justify-between w-full py-2 px-3 rounded-xl transition-all cursor-pointer select-none text-xs font-bold ${selectedCategory === 'All Equipment'
-                        ? 'bg-[#E31837] text-white shadow-xs'
-                        : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100/90'
-                        }`}
-                    >
-                      <span>All Equipment</span>
-                      <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${selectedCategory === 'All Equipment'
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 bg-slate-100'
-                        }`}>
-                        {products.length}
-                      </span>
+                  <div className="grid grid-cols-2 gap-2 mt-2">
+                    <div className="bg-white p-2 rounded border border-[#E2E8F0]">
+                      <div className="text-[11px] text-[#565e74]">In-Stock SYD/MEL</div>
+                      <div className="text-base text-[#059669] font-bold">98.4%</div>
                     </div>
-
-                    {/* Recursive Category Tree */}
-                    {hasTreeData && sidebarCategoryTree.map((node) => (
-                      <CategoryTreeNode key={node.fullPath} node={node} level={0} />
-                    ))}
+                    <div className="bg-white p-2 rounded border border-[#E2E8F0]">
+                      <div className="text-[11px] text-[#565e74]">Avg Lead Time</div>
+                      <div className="text-base text-[#0b1c30] font-bold">24-48h</div>
+                    </div>
                   </div>
                 </div>
 
-                {/* Price Range Card with top static bounds & bottom dynamic readout */}
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition-all">
-                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider mb-3 border-b border-slate-100 pb-3">Filter by Price</h3>
-
-                  {/* Top Static Bounds (Min: $0 on left, Max: $10,000 on right - non-bold) */}
-                  <div className="flex items-center justify-between text-xs text-slate-600 font-medium mb-3 select-none">
-                    <span>Min: ${priceStats.min.toLocaleString('en-AU')}</span>
-                    <span>Max: ${priceStats.max.toLocaleString('en-AU')}</span>
+                {/* Faceted Accordion Filter Container */}
+                <div className="bg-white p-4 rounded shadow-sm flex flex-col gap-4 border border-[#E2E8F0]">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
+                    <span className="text-sm font-bold text-[#0b1c30]">Faceted Filters</span>
+                    <button
+                      onClick={clearAllFilters}
+                      className="text-[12px] text-[#2563EB] hover:underline font-semibold"
+                    >
+                      Reset All
+                    </button>
                   </div>
 
-                  {/* Toggle Slider Bar */}
-                  <Slider
-                    min={priceStats.min}
-                    max={priceStats.max}
-                    step={10}
-                    value={priceRange}
-                    onValueChange={(val) => setPriceRange(val as [number, number])}
-                    className="cursor-pointer py-2"
-                  />
-
-                  {/* Bottom Dynamic Selected Range (Changes live as you slide!) */}
-                  <div className="mt-3 text-center text-xs sm:text-sm font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl py-2 px-3">
-                    Selected Price: <span className="text-[#E31837] font-extrabold">${priceRange[0].toLocaleString('en-AU')}</span> — <span className="text-[#E31837] font-extrabold">${priceRange[1].toLocaleString('en-AU')}</span>
+                  {/* Department Category — full multi-level tree */}
+                  <div className="flex flex-col gap-1">
+                    <div className="text-[13px] font-bold text-[#0b1c30] flex items-center justify-between py-1.5">
+                      <span>Department Category</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#565e74]">expand_less</span>
+                    </div>
+                    <div className="flex flex-col gap-1 pr-1">
+                      {/* All Equipment root */}
+                      <div
+                        onClick={() => handleCategoryChange('All Equipment')}
+                        className={`flex items-center justify-between w-full py-2.5 px-3 rounded-xl transition-all cursor-pointer text-sm font-semibold ${selectedCategory === 'All Equipment' ? 'bg-[#2563EB] text-white shadow-md ring-2 ring-[#2563EB]/30' : 'text-slate-700 hover:bg-slate-100'}`}
+                      >
+                        <span>All Equipment</span>
+                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${selectedCategory === 'All Equipment' ? 'bg-white/25 text-white' : 'text-slate-500 bg-slate-100'}`}>{products.length}</span>
+                      </div>
+                      {/* Full recursive tree — all levels */}
+                      {hasTreeData && sidebarCategoryTree.map((node) => (
+                        <CategoryTreeNode key={node.fullPath} node={node} level={0} />
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {/* Brand Filter Card */}
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition-all">
-                  <div className="flex items-center justify-between mb-3 border-b border-slate-100 pb-3">
-                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Brand</h3>
-                    {selectedBrands.size > 0 && (
-                      <span className="text-[10px] font-bold text-[#E31837] bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
-                        {selectedBrands.size} Selected
-                      </span>
-                    )}
+                  {/* Supplier Logistics Hub */}
+                  <div className="flex flex-col gap-1 pt-1">
+                    <div className="text-[13px] font-bold text-[#0b1c30] flex items-center justify-between py-1.5">
+                      <span>Supplier Logistics Hub</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#565e74]">expand_less</span>
+                    </div>
+                    <div className="flex flex-col gap-2 pl-1 text-sm">
+                      <label className="flex items-center justify-between cursor-pointer text-[#0b1c30]">
+                        <span className="flex items-center gap-2">
+                          <input type="checkbox" defaultChecked className="w-4 h-4 accent-blue-600 rounded" />
+                          Nisbets AU Logistics
+                        </span>
+                        <span className="text-[#2563EB] font-semibold text-xs">Direct Line</span>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer text-[#0b1c30]">
+                        <span className="flex items-center gap-2">
+                          <input type="checkbox" defaultChecked className="w-4 h-4 accent-blue-600 rounded" />
+                          Dropshipzone Central
+                        </span>
+                        <span className="text-[#565e74] font-semibold text-xs">B2B API</span>
+                      </label>
+                      <label className="flex items-center justify-between cursor-pointer text-[#0b1c30]">
+                        <span className="flex items-center gap-2">
+                          <input type="checkbox" defaultChecked className="w-4 h-4 accent-blue-600 rounded" />
+                          Simco Heavy Catering DC
+                        </span>
+                        <span className="text-[#D97706] font-semibold text-xs">Direct Freight</span>
+                      </label>
+                    </div>
                   </div>
-                  <div className="space-y-1 max-h-[240px] overflow-y-auto overflow-x-hidden pr-1.5 custom-scrollbar">
-                    {availableBrands.map((brand) => (
-                      <label key={brand} className="flex items-center justify-between gap-2 cursor-pointer hover:bg-slate-50 px-2.5 py-1.5 rounded-xl transition-colors border border-transparent hover:border-slate-100 select-none">
-                        <div className="flex items-center gap-2.5 min-w-0">
+
+                  {/* Price Range */}
+                  <div className="flex flex-col gap-1 pt-1">
+                    <div className="text-[13px] font-bold text-[#0b1c30] flex items-center justify-between">
+                      <span>Price Range (AUD Ex-GST)</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[#565e74]">
+                      <span>${priceStats.min.toLocaleString('en-AU')}</span>
+                      <span>${priceStats.max.toLocaleString('en-AU')}+</span>
+                    </div>
+                    <Slider
+                      min={priceStats.min}
+                      max={priceStats.max}
+                      step={10}
+                      value={priceRange}
+                      onValueChange={(val) => setPriceRange(val as [number, number])}
+                      className="cursor-pointer py-2 accent-blue-600"
+                    />
+                    <div className="flex items-center gap-1 mt-1">
+                      <div className="flex-1 bg-[#F8FAFC] px-2 py-1 rounded text-center text-[11px] border border-[#E2E8F0]">Min: ${priceRange[0].toLocaleString('en-AU')}</div>
+                      <span className="text-[#565e74] text-[11px]">-</span>
+                      <div className="flex-1 bg-[#F8FAFC] px-2 py-1 rounded text-center text-[11px] border border-[#E2E8F0]">Max: ${priceRange[1].toLocaleString('en-AU')}</div>
+                    </div>
+                  </div>
+
+                  {/* Manufacturer Brand */}
+                  <div className="flex flex-col gap-1 pt-1">
+                    <div className="text-[13px] font-bold text-[#0b1c30] flex items-center justify-between cursor-pointer py-1.5">
+                      <span>Manufacturer Brand</span>
+                      <span className="material-symbols-outlined text-[18px] text-[#565e74]">expand_less</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5 pl-1 text-sm max-h-44 overflow-y-auto">
+                      {availableBrands.slice(0, 12).map((brand) => (
+                        <label key={brand} className="flex items-center gap-1.5 cursor-pointer text-[#0b1c30] hover:text-[#2563EB]">
                           <input
                             type="checkbox"
                             checked={selectedBrands.has(brand)}
                             onChange={() => toggleBrand(brand)}
-                            className="rounded size-3.5 border-slate-300 text-[#E31837] focus:ring-[#E31837] cursor-pointer"
+                            className="w-4 h-4 accent-blue-600 rounded"
                           />
-                          <span className="text-xs font-bold text-slate-700 truncate">{brand}</span>
-                        </div>
-                      </label>
-                    ))}
+                          <span className="truncate">{brand}</span>
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                  <Link href="/brands" className="block mt-3">
-                    <Button variant="outline" size="sm" className="w-full rounded-xl border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-slate-900 font-bold text-xs shadow-2xs h-8">
-                      View All Brands
-                    </Button>
+
+                  {/* Power / Phase / Fuel Type — only show when current filtered set has powered items */}
+                  {(() => {
+                    const hasPowered = filteredProducts.some((p: any) =>
+                      /electric|gas|phase|240v|415v|240 v|watts|kw\b/i.test(
+                        [p.name, p.description, p.power, p.voltage, ...(Array.isArray(p.specifications) ? p.specifications.map((s: any) => s.value || '') : [])].join(' ')
+                      )
+                    );
+                    if (!hasPowered) return null;
+                    return (
+                      <div className="flex flex-col gap-1 pt-1">
+                        <div className="text-[13px] font-bold text-[#0b1c30] flex items-center justify-between cursor-pointer py-1.5">
+                          <span>Power / Phase / Fuel Type</span>
+                          <span className="material-symbols-outlined text-[18px] text-[#565e74]">expand_less</span>
+                        </div>
+                        <div className="flex flex-col gap-2 pl-1 text-sm">
+                          {['Single Phase 240V (Standard 10A/15A)', '3-Phase 415V Heavy Duty', 'Natural Gas (Commercial Bayonet)', 'LPG Bottled Gas', 'Non-Powered / Ambient Stainless'].map((opt) => (
+                            <label key={opt} className="flex items-center gap-2 cursor-pointer text-[#0b1c30] hover:text-[#2563EB]">
+                              <input type="checkbox" className="w-4 h-4 accent-blue-600 rounded shrink-0" />
+                              {opt}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
+
+                  {/* Logistics & Freight Specs — only show when in-stock / tail-lift products exist */}
+                  {(() => {
+                    const inStockCount = filteredProducts.filter((p: any) => p.inStock).length;
+                    const tailLiftCount = filteredProducts.filter((p: any) =>
+                      (p.weight && parseFloat(p.weight) > 70) ||
+                      /tail.?lift|tail lift|heavy|bulky/i.test([p.name, p.description].join(' '))
+                    ).length;
+                    if (inStockCount === 0 && tailLiftCount === 0) return null;
+                    return (
+                      <div className="flex flex-col gap-1 pt-1">
+                        <div className="text-[13px] font-bold text-[#0b1c30] flex items-center justify-between cursor-pointer py-1.5">
+                          <span>Logistics &amp; Freight Specs</span>
+                          <span className="material-symbols-outlined text-[18px] text-[#565e74]">expand_less</span>
+                        </div>
+                        <div className="flex flex-col gap-2 pl-1 text-sm">
+                          {inStockCount > 0 && (
+                            <label className="flex items-center justify-between gap-2 cursor-pointer text-[#0b1c30] hover:text-[#2563EB]">
+                              <span className="flex items-center gap-2">
+                                <input type="checkbox" checked={showInStockOnly} onChange={(e) => setShowInStockOnly(e.target.checked)} className="w-4 h-4 accent-blue-600 rounded" />
+                                Same-Day Melbourne / Sydney Dispatch
+                              </span>
+                              <span className="text-xs text-[#565e74] font-semibold shrink-0">{inStockCount}</span>
+                            </label>
+                          )}
+                          {tailLiftCount > 0 && (
+                            <label className="flex items-center justify-between gap-2 cursor-pointer text-[#0b1c30] hover:text-[#2563EB]">
+                              <span className="flex items-center gap-2">
+                                <input type="checkbox" className="w-4 h-4 accent-blue-600 rounded" />
+                                Tail-Lift Delivery Required (Over 70kg)
+                              </span>
+                              <span className="text-xs text-[#565e74] font-semibold shrink-0">{tailLiftCount}</span>
+                            </label>
+                          )}
+                          <label className="flex items-center gap-2 cursor-pointer text-[#0b1c30] hover:text-[#2563EB]">
+                            <input type="checkbox" className="w-4 h-4 accent-blue-600 rounded" />
+                            Standard Australian Parcel Line
+                          </label>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* Commercial Fitout Quoting CTA */}
+                <div className="bg-[#EFF4FF] border border-[#DBEAFE] p-4 rounded flex flex-col gap-2 shadow-sm">
+                  <div className="flex items-center gap-1.5 text-base font-bold text-[#2563EB]">
+                    <span className="material-symbols-outlined text-[#2563EB] text-[20px]">request_quote</span>
+                    <span>Commercial Fitout Quoting</span>
+                  </div>
+                  <p className="text-[12px] text-[#565e74]">Ordering for a multi-site restaurant or need scheduled tail-lift consolidation? Submit an ABN tender list directly.</p>
+                  <Link href="/contact" className="mt-1 w-full bg-[#2563EB] hover:bg-blue-700 text-white text-[12px] font-semibold py-2 rounded text-center transition-colors shadow-sm block">
+                    Request Institutional Quotation
                   </Link>
                 </div>
 
-                {/* Availability Card */}
-                <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-xs hover:shadow-sm transition-all">
-                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider mb-3 border-b border-slate-100 pb-3">Availability</h3>
-                  <label className="flex items-center gap-2.5 cursor-pointer hover:bg-slate-50 px-2.5 py-1.5 rounded-xl transition-colors border border-transparent hover:border-slate-100 select-none">
-                    <input
-                      type="checkbox"
-                      checked={showInStockOnly}
-                      onChange={(e) => setShowInStockOnly(e.target.checked)}
-                      className="rounded size-3.5 border-slate-300 text-[#E31837] focus:ring-[#E31837] cursor-pointer"
-                    />
-                    <span className="text-xs font-bold text-slate-700">In Stock Only</span>
-                  </label>
-                </div>
-
-                {/* Clear Filters Button */}
-                {(priceRange[0] !== priceStats.min || priceRange[1] !== priceStats.max || selectedBrands.size > 0 || showInStockOnly) && (
-                  <Button
-                    variant="outline"
-                    onClick={clearAllFilters}
-                    className="w-full rounded-xl border-red-200 text-[#E31837] hover:bg-red-50 hover:border-red-300 hover:text-[#C41230] font-black shadow-xs py-2.5 text-xs transition-all"
-                  >
-                    Clear All Filters
-                  </Button>
-                )}
               </div>
             </aside>
           )}
@@ -1485,7 +1572,7 @@ export function Products() {
                   {/* Drawer Header */}
                   <div className="p-4 border-b border-slate-800 bg-[#0F172A] text-white flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-2">
-                      <SlidersHorizontal className="size-4.5 text-[#E31837]" />
+                      <SlidersHorizontal className="size-4.5 text-[#2563EB]" />
                       <h2 className="text-sm font-extrabold uppercase tracking-wider text-white">Filter Products</h2>
                     </div>
                     <button
@@ -1507,11 +1594,11 @@ export function Products() {
                         placeholder="Search within products..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 h-10 text-xs bg-slate-50 border-slate-200 focus-visible:ring-1 focus-visible:ring-[#E31837] focus-visible:border-[#E31837] rounded-xl shadow-xs font-medium"
+                        className="pl-10 h-10 text-xs bg-slate-50 border-slate-200 focus-visible:ring-1 focus-visible:ring-[#2563EB] focus-visible:border-[#2563EB] rounded-xl shadow-xs font-medium"
                       />
                       {searchQuery && (
                         <button
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#E31837] transition-colors bg-slate-200 rounded-full p-1 cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#2563EB] transition-colors bg-slate-200 rounded-full p-1 cursor-pointer"
                           onClick={() => setSearchQuery('')}
                         >
                           <X className="size-3" />
@@ -1523,7 +1610,7 @@ export function Products() {
                     <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5">
                       <div className="flex items-center justify-between mb-2.5 border-b border-slate-200/60 pb-2">
                         <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Categories</h3>
-                        <span className="text-[10px] font-extrabold text-[#E31837] bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
+                        <span className="text-[10px] font-extrabold text-[#2563EB] bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
                           {categoryTree.length} Main
                         </span>
                       </div>
@@ -1534,7 +1621,7 @@ export function Products() {
                             setShowMobileFilters(false);
                           }}
                           className={`flex items-center justify-between w-full py-2 px-3 rounded-xl transition-all cursor-pointer select-none text-xs font-bold ${selectedCategory === 'All Equipment'
-                            ? 'bg-[#E31837] text-white shadow-xs'
+                            ? 'bg-[#2563EB] text-white shadow-xs'
                             : 'text-slate-700 hover:text-slate-900 hover:bg-slate-200/60'
                             }`}
                         >
@@ -1568,7 +1655,7 @@ export function Products() {
                         className="py-2 cursor-pointer"
                       />
                       <div className="mt-2 text-center text-xs font-bold text-slate-800 bg-white border border-slate-200 rounded-lg py-1.5 px-2">
-                        Selected: <span className="text-[#E31837] font-extrabold">${priceRange[0].toLocaleString('en-AU')}</span> — <span className="text-[#E31837] font-extrabold">${priceRange[1].toLocaleString('en-AU')}</span>
+                        Selected: <span className="text-[#2563EB] font-extrabold">${priceRange[0].toLocaleString('en-AU')}</span> — <span className="text-[#2563EB] font-extrabold">${priceRange[1].toLocaleString('en-AU')}</span>
                       </div>
                     </div>
 
@@ -1578,7 +1665,7 @@ export function Products() {
                         <div className="flex items-center justify-between mb-2.5 border-b border-slate-200/60 pb-2">
                           <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Brands</h3>
                           {selectedBrands.size > 0 && (
-                            <span className="text-[10px] font-bold text-[#E31837] bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
+                            <span className="text-[10px] font-bold text-[#2563EB] bg-red-50 px-2 py-0.5 rounded-full border border-red-100">
                               {selectedBrands.size} Selected
                             </span>
                           )}
@@ -1590,7 +1677,7 @@ export function Products() {
                                 type="checkbox"
                                 checked={selectedBrands.has(brand)}
                                 onChange={() => toggleBrand(brand)}
-                                className="rounded size-3.5 border-slate-300 text-[#E31837] focus:ring-[#E31837]"
+                                className="rounded size-3.5 border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
                               />
                               <span className="text-xs font-bold text-slate-700">{brand}</span>
                             </label>
@@ -1607,7 +1694,7 @@ export function Products() {
                           type="checkbox"
                           checked={showInStockOnly}
                           onChange={(e) => setShowInStockOnly(e.target.checked)}
-                          className="rounded size-3.5 border-slate-300 text-[#E31837] focus:ring-[#E31837]"
+                          className="rounded size-3.5 border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
                         />
                         <span className="text-xs font-bold text-slate-700">In Stock Only</span>
                       </label>
@@ -1617,7 +1704,7 @@ export function Products() {
                   {/* Drawer Footer Actions */}
                   <div className="p-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-2">
                     <Button
-                      className="w-full rounded-xl bg-[#E31837] hover:bg-[#C41230] text-white font-black shadow-md py-3 text-xs tracking-wider uppercase transition-all cursor-pointer"
+                      className="w-full rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-black shadow-md py-3 text-xs tracking-wider uppercase transition-all cursor-pointer"
                       onClick={() => setShowMobileFilters(false)}
                     >
                       Apply Filters ({filteredProducts.length} Results)
@@ -1676,7 +1763,7 @@ export function Products() {
                             <p className="text-[10px] text-slate-500 leading-relaxed line-clamp-2 mb-1">{subcat.description}</p>
                           )}
                           <button
-                            className="text-xs text-[#E31837] hover:underline font-medium"
+                            className="text-xs text-[#2563EB] hover:underline font-medium"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleCategoryChange(subcat.fullPath);
@@ -1739,7 +1826,15 @@ export function Products() {
                       multibuyParam || (product.multiBuyOptions && product.multiBuyOptions.length > 0) ? (
                         <MultiBuyEquipmentCard key={product.id} product={product} />
                       ) : (
-                        <ProductCard key={product.id} product={product} layoutMode={viewMode} />
+                        <div key={product.id} className="relative group">
+                          <ProductCard product={product} layoutMode={viewMode} />
+                          <button
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewProduct(product as ProductType); }}
+                            className="absolute bottom-14 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-150 bg-white border border-[#E2E8F0] shadow-md text-[#2563EB] text-xs font-semibold px-3 py-1.5 rounded-full whitespace-nowrap hover:bg-[#EFF4FF] z-10"
+                          >
+                            Quick View
+                          </button>
+                        </div>
                       )
                     ))}
                   </div>
@@ -1776,7 +1871,7 @@ export function Products() {
                               variant={page === currentPage ? 'default' : 'outline'}
                               size="sm"
                               onClick={() => goToPage(page)}
-                              className={`w-8 h-8 rounded-lg font-bold text-xs ${page === currentPage ? 'bg-[#E31837] hover:bg-[#c41530] border-[#E31837] text-white' : 'border-slate-200'}`}
+                              className={`w-8 h-8 rounded-lg font-bold text-xs ${page === currentPage ? 'bg-[#2563EB] hover:bg-[#c41530] border-[#2563EB] text-white' : 'border-slate-200'}`}
                             >
                               {page}
                             </Button>
@@ -1821,6 +1916,7 @@ export function Products() {
           </div>
         </div>
       </div>
+      <QuickViewDrawer product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
     </div>
   );
 }

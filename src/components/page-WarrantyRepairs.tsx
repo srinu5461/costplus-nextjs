@@ -2,6 +2,7 @@
 import Link from 'next/link'
 // Warranty & Repairs Page - Admin-editable content, same pattern as TermsAndConditions
 import { useState, useEffect } from 'react';
+;
 import { ShieldCheck, Calendar, Clock, ChevronRight, Mail, ArrowRight, Menu, Wrench } from 'lucide-react';
 import { projectId, publicAnonKey } from '@/lib/supabase';
 import { SEOHead } from '@/components/SEOHead';

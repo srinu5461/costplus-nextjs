@@ -2,6 +2,7 @@
 import Link from 'next/link'
 // FAQ Page - Frequently Asked Questions with interactive categories and search
 import { useState } from 'react';
+;
 import { HelpCircle, Search, ChevronDown, Phone, Mail, ArrowRight, ShieldCheck, Truck, DollarSign, Package, Headphones } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';

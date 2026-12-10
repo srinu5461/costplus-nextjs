@@ -1,3 +1,4 @@
+'use client'
 // eWay Logo Component - Reusable eWay payment logo
 interface EwayLogoProps {
   className?: string;

@@ -1,8 +1,8 @@
 'use client'
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { projectId, publicAnonKey } from '@/lib/supabase';
-import { logger } from '../utils/logger';
-import { notify } from '../utils/notifications';
+import { logger } from '@/utils/logger';
+import { notify } from '@/utils/notifications';
 
 interface AdminContextType {
   isAuthenticated: boolean;
@@ -20,7 +20,6 @@ const API_URL = `https://${projectId}.supabase.co/functions/v1/make-server-d1fbc
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     try {
-      if (typeof window === "undefined") return false;
       return !!localStorage.getItem('auth_token');
     } catch {
       return false;

@@ -1,5 +1,6 @@
 'use client'
-import { Link } from 'next/navigation';
+import Link from 'next/link'
+;
 import { Star, ShoppingCart, Check, Tag, AlertCircle, Truck, Phone, PackageCheck } from 'lucide-react';
 import { Product } from '../types/product';
 import { Card, CardContent } from './ui/card';
@@ -260,7 +261,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </span>
           </div>
           <div className="flex items-baseline gap-1.5 mb-1.5">
-            <span className="text-lg sm:text-xl font-black text-[#E31837]">
+            <span className="text-lg sm:text-xl font-black text-[#2563EB]">
               ${productPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -278,10 +279,10 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </span>
           </div>
           <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-            <span className="text-lg sm:text-xl font-black text-[#E31837]">
+            <span className="text-lg sm:text-xl font-black text-[#2563EB]">
               ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="bg-[#E31837] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
+            <span className="bg-[#2563EB] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
               SAVE ${(productPrice - promotion!.promotionalPrice).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -299,7 +300,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </span>
           </div>
           <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-            <span className="text-lg sm:text-xl font-black text-[#E31837]">
+            <span className="text-lg sm:text-xl font-black text-[#2563EB]">
               ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="bg-purple-600 text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
@@ -320,7 +321,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </span>
           </div>
           <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-            <span className="text-lg sm:text-xl font-black text-[#E31837]">
+            <span className="text-lg sm:text-xl font-black text-[#2563EB]">
               ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="bg-amber-600 text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
@@ -341,7 +342,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </span>
           </div>
           <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-            <span className="text-lg sm:text-xl font-black text-[#E31837]">
+            <span className="text-lg sm:text-xl font-black text-[#2563EB]">
               ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="bg-green-600 text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
@@ -362,10 +363,10 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </span>
           </div>
           <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-            <span className="text-lg sm:text-xl font-black text-[#E31837]">
+            <span className="text-lg sm:text-xl font-black text-[#2563EB]">
               ${productPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
-            <span className="bg-[#E31837] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
+            <span className="bg-[#2563EB] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
               SAVE ${(oldWasPrice - productPrice).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
             <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -376,7 +377,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
     return (
       <div className="flex flex-col mb-1 justify-end">
         <div className="flex items-baseline gap-1.5 mb-1.5">
-          <span className="text-lg sm:text-xl font-black text-[#E31837]">
+          <span className="text-lg sm:text-xl font-black text-[#2563EB]">
             ${productPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
           <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -417,7 +418,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 ? 'bg-blue-600 hover:bg-blue-600'
                 : sectionTag === 'popular'
                   ? 'bg-purple-600 hover:bg-purple-600'
-                  : 'bg-[#E31837] hover:bg-[#E31837]'
+                  : 'bg-[#2563EB] hover:bg-[#2563EB]'
               }`}>
               {sectionTag === 'featured' && '⭐ Featured'}
               {sectionTag === 'popular' && '🔥 Popular'}
@@ -497,7 +498,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
               ) : productInStock ? (
                 <div className="flex items-center gap-1 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs shrink-0 shadow-2xs">
                   <Check className="size-3 text-emerald-600 stroke-[3]" />
-                  <span>In Stock</span>
+                  <span>In Stock{typeof stockQty === 'number' && stockQty > 0 ? ` (${stockQty})` : ''}</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-1 font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs shrink-0 shadow-2xs">
@@ -508,7 +509,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             </div>
 
             {/* Product Title */}
-            <Link href={`/products/${product.id}`} className="hover:text-[#E31837] transition-colors block mb-3 cursor-pointer">
+            <Link href={`/products/${product.id}`} className="hover:text-[#2563EB] transition-colors block mb-3 cursor-pointer">
               <h3 className="text-sm sm:text-base font-extrabold text-[#0F172A] line-clamp-2 leading-snug">
                 {productName}
               </h3>
@@ -552,8 +553,8 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
               onClick={handleAddToCart}
               disabled={!productInStock && !backOrderAvailable && !isDirectShip}
               className={`flex-[1.5] text-xs font-black py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${(!productInStock && !backOrderAvailable && !isDirectShip)
-                  ? 'bg-[#E31837] opacity-50 pointer-events-none cursor-not-allowed shadow-none'
-                  : 'bg-[#E31837] hover:bg-[#C8102E] text-white cursor-pointer shadow-md'
+                  ? 'bg-[#2563EB] opacity-50 pointer-events-none cursor-not-allowed shadow-none'
+                  : 'bg-[#2563EB] hover:bg-[#C8102E] text-white cursor-pointer shadow-md'
                 }`}
             >
               <ShoppingCart className="size-3.5" /> Add to Cart
@@ -574,7 +575,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
     <div className="bg-white border border-slate-200/80 rounded-2xl p-4 flex flex-col justify-between hover:shadow-lg hover:border-slate-300 transition-all relative group h-full">
       <div>
         {/* ── PRODUCT TITLE ── */}
-        <Link href={`/products/${product.id}`} className="hover:text-[#E31837] transition-colors block mb-2 cursor-pointer">
+        <Link href={`/products/${product.id}`} className="hover:text-[#2563EB] transition-colors block mb-2 cursor-pointer">
           <h3 className="text-xs sm:text-sm font-extrabold text-[#0F172A] line-clamp-3 leading-snug min-h-[34px] sm:min-h-[40px]">
             {productName}
           </h3>
@@ -620,7 +621,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
               ? 'bg-blue-600 hover:bg-blue-600'
               : sectionTag === 'popular'
                 ? 'bg-purple-600 hover:bg-purple-600'
-                : 'bg-[#E31837] hover:bg-[#E31837]'
+                : 'bg-[#2563EB] hover:bg-[#2563EB]'
               }`}>
               {sectionTag === 'featured' && '⭐ Featured'}
               {sectionTag === 'popular' && '🔥 Popular'}
@@ -692,7 +693,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
           ) : productInStock ? (
             <div className="flex items-center gap-1.5 font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs w-full">
               <Check className="size-3.5 text-emerald-600 stroke-[3] shrink-0" />
-              <span>In Stock</span>
+              <span>In Stock{typeof stockQty === 'number' && stockQty > 0 ? ` (${stockQty})` : ''}</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 font-bold text-red-700 bg-red-50 border border-red-200/80 px-2.5 py-1 rounded-lg text-[11px] sm:text-xs w-full">
@@ -714,7 +715,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${productPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -729,10 +730,10 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
-                <span className="bg-[#E31837] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
+                <span className="bg-[#2563EB] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
                   SAVE ${(productPrice - promotion!.promotionalPrice).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -747,7 +748,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="bg-purple-600 text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
@@ -765,7 +766,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="bg-amber-600 text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
@@ -783,7 +784,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${displayPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="bg-green-600 text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
@@ -801,10 +802,10 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 </span>
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5 flex-wrap">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${productPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
-                <span className="bg-[#E31837] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
+                <span className="bg-[#2563EB] text-white font-extrabold text-[8px] sm:text-[9px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase tracking-wider shadow-xs">
                   SAVE ${(oldWasPrice - productPrice).toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -817,7 +818,7 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
                 <span />
               </div>
               <div className="flex items-baseline gap-1.5 mb-1.5">
-                <span className="text-lg sm:text-xl font-black text-[#E31837]">
+                <span className="text-lg sm:text-xl font-black text-[#2563EB]">
                   ${productPrice.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
                 <span className="text-[10px] sm:text-xs text-slate-900 font-medium">Ex GST</span>
@@ -863,8 +864,8 @@ const promisedDateInFuture = uropaPromisedDate ? new Date(uropaPromisedDate) > n
             onClick={handleAddToCart}
             disabled={!productInStock && !backOrderAvailable && !isDirectShip}
             className={`flex-[1.5] text-[10px] sm:text-xs font-black py-2 sm:py-2.5 rounded-xl transition-all flex items-center justify-center gap-1 whitespace-nowrap ${(!productInStock && !backOrderAvailable && !isDirectShip)
-                ? 'bg-[#E31837] opacity-50 pointer-events-none cursor-not-allowed shadow-none'
-                : 'bg-[#E31837] hover:bg-[#C8102E] text-white cursor-pointer shadow-md'
+                ? 'bg-[#2563EB] opacity-50 pointer-events-none cursor-not-allowed shadow-none'
+                : 'bg-[#2563EB] hover:bg-[#C8102E] text-white cursor-pointer shadow-md'
               }`}
           >
             <ShoppingCart className="size-3 sm:size-3.5" /> Add to Cart

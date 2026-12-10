@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, Suspense } from 'react';
-import { usePathname } from 'next/navigation';
+import { Outlet, usePathname } from 'next/navigation';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { CMSProvider } from '@/context/CMSContext';
 import { AdminProvider } from '@/context/AdminContext';

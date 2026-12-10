@@ -1,3 +1,4 @@
+'use client'
 // Fully Responsive Trust Bar Component for Mobile, Tablet & Desktop
 import { ShieldCheck, Phone, Tag, DollarSign } from 'lucide-react';
 

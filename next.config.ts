@@ -1,11 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: 'export',
-  experimental: {
-    serverSourceMaps: true,
-  },
-  trailingSlash: true,
   images: {
     unoptimized: true,
   },

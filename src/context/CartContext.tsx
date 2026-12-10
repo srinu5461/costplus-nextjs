@@ -2,7 +2,7 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Product, CartItem } from '../types/product';
 import { toast } from 'sonner';
-import { getApplicableMultibuyOption } from '../utils/multibuy';
+import { getApplicableMultibuyOption } from '@/utils/multibuy';
 
 // Compute price directly: promo → multibuy → product.price. No costplus formula.
 function getDirectPrice(product: any, quantity: number): number {
@@ -42,7 +42,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Load cart from localStorage on mount
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      if (typeof window === "undefined") return [];
       const savedCart = localStorage.getItem('cart');
       if (savedCart) {
         const parsed = JSON.parse(savedCart);

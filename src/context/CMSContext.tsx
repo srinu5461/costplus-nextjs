@@ -1,12 +1,11 @@
 'use client'
 import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 import { Product } from '../types/product';
+import { products as initialProducts, categories as initialCategories } from '@/data/products';
 import { projectId, publicAnonKey } from '@/lib/supabase';
-import { getCachedData, setCachedData, clearCache as clearCacheUtil, isCacheValid } from '../utils/cache';
-import { getCachedDataIDB, setCachedDataIDB, clearAllCacheIDB, isIndexedDBSupported } from '../utils/indexedDB';
-
-const initialProducts: any[] = [];
-const initialCategories: any[] = [];
+import { supabase } from '@/lib/supabase';
+import { getCachedData, setCachedData, clearCache as clearCacheUtil, isCacheValid } from '@/utils/cache';
+import { getCachedDataIDB, setCachedDataIDB, clearAllCacheIDB, isIndexedDBSupported } from '@/utils/indexedDB';
 
 export interface CategoryNode {
   name: string;
@@ -217,6 +216,24 @@ export function CMSProvider({ children }: { children: ReactNode }) {
   // Step 2: Load full data in background for search/navigation
   const loadDataProgressively = async () => {
     try {
+      // Check if the server has a newer cache version — bust client cache if so
+      try {
+        const vRes = await fetch(`${API_URL}/cache-version`, {
+          headers: { 'Authorization': `Bearer ${publicAnonKey}` },
+        });
+        if (vRes.ok) {
+          const { version: serverVersion } = await vRes.json();
+          const localVersion = localStorage.getItem('cms_cache_bust_version') || '0';
+          if (serverVersion !== localVersion) {
+            console.log(`🔄 Server cache version changed (${localVersion} → ${serverVersion}), clearing client cache`);
+            clearCacheUtil();
+            localStorage.setItem('cms_cache_bust_version', serverVersion);
+          }
+        }
+      } catch (e) {
+        // ignore — version check failing is fine, just use existing cache
+      }
+
       // STEP 1: Load lightweight homepage data first
       console.log('⚡ STEP 1: Loading lightweight homepage data...');
       const homepageStartTime = Date.now();

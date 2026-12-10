@@ -1,5 +1,6 @@
 'use client'
-import { Link } from 'next/navigation';
+import Link from 'next/link'
+;
 import { Star, ShoppingCart, Check, Tag } from 'lucide-react';
 import { Product } from '../types/product';
 import { Card, CardContent } from './ui/card';
@@ -37,7 +38,7 @@ export function ProductCard({ product, sectionTag }: ProductCardProps) {
   const isPromotion = sectionTag === 'promotion';
 
   return (
-    <Link to={`/products/${product.id}`}>
+    <Link href={`/products/${product.id}`}>
       <Card className="h-full hover:shadow-xl transition-all border hover:border-primary/50 group bg-white flex flex-col overflow-hidden">
         {/* Product Name on top */}
         <div className="px-3 sm:px-4 pt-3 sm:pt-4 pb-2 border-b">

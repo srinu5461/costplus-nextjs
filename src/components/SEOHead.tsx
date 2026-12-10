@@ -17,16 +17,15 @@ interface SEOHeadProps {
 }
 
 export function SEOHead({
-  title = 'Catering Equipment & Commercial Kitchen Supplies | Cost Plus 100',
-  description = 'Shop 13,000+ commercial catering equipment products at wholesale prices. True transparency with Cost Plus 100 pricing on professional restaurant kitchen gear across Australia.',
-  keywords = 'catering equipment, commercial kitchen equipment, catering supplies Australia, restaurant equipment, commercial catering, kitchen equipment Perth, catering equipment Perth, cost plus catering',
+  title = 'Cost Plus 100 — AU Wholesale & Dropship Hub | 150,000+ SKUs',
+  description = "Australia's wholesale & dropship hub. 150,000+ SKUs across commercial kitchen, furniture, home living, bedding, outdoor & more. Nisbets • Dropshipzone • Commercial Direct. Trade prices for resellers & businesses.",
+  keywords = 'wholesale australia, dropship australia, wholesale supplier australia, commercial kitchen equipment, furniture wholesale, dropshipzone reseller, nisbets australia, trade prices, reseller account, wholesale hub, cost plus 100',
   image = 'https://costplus100.com.au/og-image.png',
   type = 'website',
   canonical,
   noindex = false,
   schema,
 }: SEOHeadProps) {
-  
   const pathname = usePathname();
   const currentUrl = `https://costplus100.com.au${pathname}`;
   const canonicalUrl = canonical || currentUrl;
@@ -89,13 +88,13 @@ export function SEOHead({
       document.head.appendChild(favicon16);
 
       const manifestContent = {
-        name: 'CostPlus Catering Equipment',
+        name: 'Cost Plus 100',
         short_name: 'CostPlus',
         description: 'Australia\'s trusted supplier for commercial kitchen equipment',
         start_url: '/',
         display: 'standalone',
-        background_color: '#E31837',
-        theme_color: '#E31837',
+        background_color: '#2563EB',
+        theme_color: '#2563EB',
         icons: [{ src: pngFaviconUrl, sizes: '64x64', type: 'image/png' }],
       };
       const manifestLink = document.createElement('link');
@@ -138,7 +137,7 @@ export function SEOHead({
     updateMetaTag('og:image:height', '630', true);
     updateMetaTag('og:url', currentUrl, true);
     updateMetaTag('og:type', type, true);
-    updateMetaTag('og:site_name', 'CostPlus Catering Equipment', true);
+    updateMetaTag('og:site_name', 'Cost Plus 100', true);
 
     updateMetaTag('twitter:card', 'summary_large_image');
     updateMetaTag('twitter:title', title);
@@ -184,7 +183,7 @@ export function generateProductSchema(product: any) {
     name: product.name,
     description: product.description
       ? product.description.substring(0, 500)
-      : `${product.name} — professional commercial catering equipment. Buy online with Australia-wide delivery.`,
+      : `${product.name} — quality wholesale products. Buy online with Australia-wide delivery.`,
     image: product.image || defaultProductImage,
     sku: product.code || product.sku,
     mpn: product.code || product.sku,
@@ -202,36 +201,36 @@ export function generateProductSchema(product: any) {
       itemCondition: 'https://schema.org/NewCondition',
       seller: {
         '@type': 'Organization',
-        name: 'CostPlus Catering Equipment',
+        name: 'Cost Plus 100',
         url: 'https://costplus100.com.au',
       },
       shippingDetails: {
-          '@type': 'OfferShippingDetails',
-          shippingRate: {
-            '@type': 'MonetaryAmount',
-            value: '0',
-            currency: 'AUD',
+        '@type': 'OfferShippingDetails',
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value: '0',
+          currency: 'AUD',
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 1,
+            maxValue: 3,
+            unitCode: 'DAY',
           },
-          deliveryTime: {
-            '@type': 'ShippingDeliveryTime',
-            handlingTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 1,
-              maxValue: 3,
-              unitCode: 'DAY',
-            },
-            transitTime: {
-              '@type': 'QuantitativeValue',
-              minValue: 2,
-              maxValue: 7,
-              unitCode: 'DAY',
-            },
-          },
-          shippingDestination: {
-            '@type': 'DefinedRegion',
-            addressCountry: 'AU',
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 2,
+            maxValue: 7,
+            unitCode: 'DAY',
           },
         },
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: 'AU',
+        },
+      },
     },
   };
 
@@ -258,17 +257,17 @@ export function generateOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
-    name: 'Costplus100 Catering Equipment',
+    name: 'Cost Plus 100',
     legalName: 'COSTPLUS100 PTY LTD',
     url: 'https://costplus100.com.au',
     logo: 'https://costplus100.com.au/logo.png',
-    description: 'Australia\'s leading supplier of professional catering equipment and commercial kitchen solutions',
+    description: "Australia's wholesale & dropship hub. 150,000+ SKUs. Nisbets • Dropshipzone • Commercial Direct.",
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '6/4 Loftus Street',
-      addressLocality: 'Bowral',
+      streetAddress: 'Eastern Creek',
+      addressLocality: 'Eastern Creek',
       addressRegion: 'NSW',
-      postalCode: '2576',
+      postalCode: '2766',
       addressCountry: 'AU',
     },
     contactPoint: {
@@ -291,7 +290,7 @@ export function generateLocalBusinessSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    name: 'Costplus100 Catering Equipment',
+    name: 'Cost Plus 100',
     image: 'https://costplus100.com.au/og-image.png',
     '@id': 'https://costplus100.com.au',
     url: 'https://costplus100.com.au',
@@ -300,16 +299,16 @@ export function generateLocalBusinessSchema() {
     priceRange: '$$',
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '6/4 Loftus Street',
-      addressLocality: 'Bowral',
+      streetAddress: 'Eastern Creek',
+      addressLocality: 'Eastern Creek',
       addressRegion: 'NSW',
-      postalCode: '2576',
+      postalCode: '2766',
       addressCountry: 'AU',
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: -34.4748,
-      longitude: 150.4218,
+      latitude: -33.7867,
+      longitude: 150.8697,
     },
     openingHoursSpecification: [
       {
@@ -327,6 +326,6 @@ export function generateLocalBusinessSchema() {
       { '@type': 'City', name: 'Adelaide', '@id': 'https://en.wikipedia.org/wiki/Adelaide' },
       { '@type': 'Country', name: 'Australia', '@id': 'https://en.wikipedia.org/wiki/Australia' },
     ],
-    description: 'Leading supplier of commercial catering equipment in Sydney, Melbourne, Brisbane, Perth, and Adelaide. Professional kitchen equipment, restaurant supplies, and hospitality solutions across Australia.',
+    description: "Australia's wholesale & dropship hub. 150,000+ SKUs across commercial kitchen, furniture, home living, bedding, outdoor & more. Trade prices for resellers & businesses across Australia.",
   };
 }

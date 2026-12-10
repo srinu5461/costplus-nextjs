@@ -2,9 +2,9 @@
 // Legal Pages Manager - Admin panel for editing Terms, Return Policy, and Privacy Policy
 import { useState, useEffect, useMemo } from 'react';
 import { Save, FileText, RefreshCw, Shield, AlertCircle, CheckCircle, Eye, Download, Wrench } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { Label } from '../../components/ui/label';
-import { projectId, publicAnonKey } from '../../../../utils/supabase/info';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { projectId, publicAnonKey } from '@/lib/supabase';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 

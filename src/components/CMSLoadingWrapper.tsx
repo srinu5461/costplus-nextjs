@@ -1,3 +1,4 @@
+'use client'
 import { Outlet } from 'next/navigation';
 import { Suspense } from 'react';
 import { useCMS } from '@/context/CMSContext';

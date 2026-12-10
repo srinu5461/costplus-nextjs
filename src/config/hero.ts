@@ -8,7 +8,7 @@
 export const heroConfig = {
   title: 'Professional Catering Equipment Australia',
   subtitle: 'Australia\'s premier supplier of commercial catering equipment. Shop 13,777+ professional products from leading brands at competitive prices.',
-  image: '/hero-banner.webp', // ⚡ STATIC IMAGE: Served from /public for instant preloading
+  image: '/hero-banner.png', // ⚡ STATIC IMAGE: Served from /public for instant preloading
 
   // Call-to-action buttons
   buttons: [

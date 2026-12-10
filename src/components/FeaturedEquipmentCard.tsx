@@ -1,5 +1,6 @@
 'use client'
-import { Link } from 'next/navigation';
+import Link from 'next/link'
+;
 import { CheckCircle2, Star, Truck, ShoppingCart, XCircle } from 'lucide-react';
 import { Product } from '../types/product';
 import { useCart } from '@/context/CartContext';

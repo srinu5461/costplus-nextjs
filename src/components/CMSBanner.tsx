@@ -1,6 +1,7 @@
 'use client'
+import Link from 'next/link'
 import { useState, useEffect } from 'react';
-import { Link } from 'next/navigation';
+;
 import { X, Settings } from 'lucide-react';
 import { Button } from './ui/button';
 import { Card, CardContent } from './ui/card';

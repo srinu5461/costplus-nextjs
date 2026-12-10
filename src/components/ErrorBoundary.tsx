@@ -56,7 +56,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p className="text-slate-600 mb-6">
               We're sorry for the inconvenience. Please try refreshing the page or contact support if the problem persists.
             </p>
-            {process.env.NODE_ENV !== 'production' && this.state.error && (
+            {!process.env.NODE_ENV === 'production' && this.state.error && (
               <div className="mb-6 p-4 bg-slate-100 rounded text-left">
                 <p className="text-xs font-mono text-slate-700 break-all">
                   {this.state.error.toString()}

@@ -2,6 +2,7 @@
 import Link from 'next/link'
 // Privacy Policy Page - Data protection policy with admin-editable content & mobile responsive styling
 import { useState, useEffect } from 'react';
+;
 import { Shield, Calendar, AlertCircle, ShieldCheck, Clock, ChevronRight, Mail, ArrowRight, Lock, EyeOff, FileText } from 'lucide-react';
 import { projectId, publicAnonKey } from '@/lib/supabase';
 import { SEOHead } from '@/components/SEOHead';

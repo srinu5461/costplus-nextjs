@@ -1,799 +1,438 @@
 'use client'
 import Link from 'next/link'
 import { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation'
+;
 import { useCMS } from '@/context/CMSContext';
 import type { CategoryNode } from '@/context/CMSContext';
-import { useCart } from '@/context/CartContext';
 import { buildCategoryTree } from '@/utils/categoryTree';
 import { categoryToSlug } from '@/utils/slugify';
 import { useProducts } from '@/hooks/useProducts';
 import { SEOHead, generateBreadcrumbSchema } from '@/components/SEOHead';
-import {
-  Search,
-  ChevronRight,
-  ChevronDown,
-  ChevronUp,
-  Package,
-  Layers,
-  Snowflake,
-  ChefHat,
-  Utensils,
-  Armchair,
-  ShoppingBag,
-  Shirt,
-  Sparkles,
-  ShieldCheck,
-  ArrowRight,
-  ArrowLeft,
-  ShoppingCart,
-  Tag,
-  Filter
-} from 'lucide-react';
+import { Search } from 'lucide-react';
+
+const JUMP_CHIPS = [
+  'Commercial Refrigeration',
+  'Cooking & Ovens',
+  'Warewashing',
+  'Knives & Cutlery',
+  'Venue & Fitout',
+  'Smallwares',
+  'Uniforms',
+  'Cleaning',
+];
+
+const STATIC_DEPTS = [
+  { name: 'Commercial Refrigeration & Ice', skuCount: '14,280', brands: 'Polar, Skope, Atosa', badge: 'Trade Direct', badgeClass: 'bg-[#ECFDF5] text-[#059669] border-emerald-200', icon: 'ac_unit', subcats: ['Upright Display Chillers','Stainless Storage Freezers','Undercounter Bar Fridges','Commercial Ice Machines','Blast Chillers & Shock Freezers','Salad & Pizza Prep Counters'], footer: 'Sydney • Melbourne Direct Stock' },
+  { name: 'Commercial Cooking & Ovens', skuCount: '19,850', brands: 'Thor, Buffalo, Blue Seal, Atosa', badge: 'Heavy Duty', badgeClass: 'bg-[#FFFBEB] text-[#D97706] border-amber-200', icon: 'outdoor_grill', subcats: ['Combi Steam Ovens','Gas Convection Ovens','Commercial Fryers','Gas Ranges & Cooktops','Salamander Grills','Pasta Cookers & Bain Marie'], footer: 'Trade Direct Fulfilment' },
+  { name: 'Warewashing & Dishwashers', skuCount: '8,420', brands: 'Nisbets, Classeq, Meiko', badge: 'Trade Direct', badgeClass: 'bg-[#ECFDF5] text-[#059669] border-emerald-200', icon: 'dishwasher', subcats: ['Passthrough Dishwashers','Undercounter Glasswashers','Conveyor Rack Washers','Utensil Wash Sinks','Chemical Dosing Systems','Drain & Waste Solutions'], footer: 'Campbelltown NSW Stock' },
+  { name: 'Knives, Cutlery & Smallwares', skuCount: '11,600', brands: 'Victorinox, Wusthof, Nisbets', badge: 'Trade Direct', badgeClass: 'bg-[#ECFDF5] text-[#059669] border-emerald-200', icon: 'restaurant', subcats: ["Chef's Knives","Bread & Carving Knives","Paring & Peeling","Knife Sharpening","Butchery & Cleaver","Kitchen Scissors & Shears"], footer: 'Next Day Metro Dispatch' },
+  { name: 'Venue & Hospitality Fitout', skuCount: '9,340', brands: 'Nisbets, DSZ, Simco', badge: 'Fitout Spec', badgeClass: 'bg-[#EFF4FF] text-[#2563EB] border-blue-200', icon: 'table_restaurant', subcats: ['Commercial Shelving & Racking','Stainless Steel Benches','Hand Wash Stations','Pass-Through Servery','Bar & Counter Equipment','Outdoor Hospitality Furniture'], footer: 'Commercial Grade Only' },
+  { name: 'Uniforms & Workwear', skuCount: '7,890', brands: 'ChefWorks, Bragard, Nisbets', badge: 'B2B Wholesale', badgeClass: 'bg-[#FFFBEB] text-[#D97706] border-amber-200', icon: 'checkroom', subcats: ["Chef's Jackets & Coats","Kitchen Trousers & Shorts","Waterproof Aprons","Slip-Resistant Footwear","Caps & Hair Restraints","Hi-Vis Safety Vests"], footer: 'Embroidery Available' },
+  { name: 'Cleaning & Hygiene', skuCount: '12,100', brands: 'Nisbets, 3M, Rubbermaid', badge: 'Trade Direct', badgeClass: 'bg-[#ECFDF5] text-[#059669] border-emerald-200', icon: 'mop', subcats: ['Janitorial & Mop Systems','Commercial Bin & Waste','Cleaning Chemicals','Washroom Dispensers','Floor Scrubbers & Sweepers','PPE & Safety Supplies'], footer: 'Next Day Dispatch' },
+  { name: 'Tableware & Bar Supplies', skuCount: '16,500', brands: 'Steelite, RAK, Libbey', badge: 'Trade Direct', badgeClass: 'bg-[#ECFDF5] text-[#059669] border-emerald-200', icon: 'wine_bar', subcats: ['Dinner Plates & Crockery','Glassware & Stemware','Serving Platters & Boards','Bar Tools & Accessories','Table Linen & Napkins','Condiment & Display Stands'], footer: 'Sydney Stock Available' },
+];
 
 export function Categories() {
-  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedGroup, setSelectedGroup] = useState<string>('all');
-  const [activeMobileCategory, setActiveMobileCategory] = useState<string>('furniture');
-  const [expandedSubcategories, setExpandedSubcategories] = useState<Record<string, boolean>>({});
 
-  // Live product data for accurate item counts
   const { data: cdnProducts = [] } = useProducts();
 
-  const toggleSubcategoryExpand = (fullPath: string) => {
-    setExpandedSubcategories(prev => ({
-      ...prev,
-      [fullPath]: !prev[fullPath]
-    }));
-  };
-
-  let cartCount = 0;
-  try {
-    const cart = useCart();
-    cartCount = cart.cartCount;
-  } catch (e) {
-    cartCount = 0;
-  }
-
-  // Load CMS categories data
-  let data: any = {};
+  let cmsData: any = {};
   try {
     const cms = useCMS();
-    data = cms.data;
-  } catch (e) {
-    data = { categoryTree: [], products: [] };
+    cmsData = cms.data;
+  } catch {
+    cmsData = { categoryTree: [] };
   }
 
-  // Build structured category tree
-  const categoryTree: CategoryNode[] = useMemo(() => {
-    return buildCategoryTree(data.categoryTree || []);
-  }, [data.categoryTree]);
+  const categoryTree: CategoryNode[] = useMemo(
+    () => buildCategoryTree(cmsData.categoryTree || []),
+    [cmsData.categoryTree]
+  );
 
-  // Helper: Build a comprehensive map from category IDs, codes, paths, and names to fullPaths
   const categoryIdToPath = useMemo(() => {
     const map = new Map<string, string>();
-
-    const buildCategoryMap = (nodes: CategoryNode[]) => {
-      nodes.forEach((node) => {
-        if (node.code && typeof node.code === 'string' && node.code.trim()) {
-          map.set(node.code.trim(), node.fullPath);
-        }
-        if (node.id && typeof node.id === 'string' && node.id.trim()) {
-          map.set(node.id.trim(), node.fullPath);
-        }
-        if ((node as any).categoryId && typeof (node as any).categoryId === 'string' && (node as any).categoryId.trim()) {
-          map.set(String((node as any).categoryId).trim(), node.fullPath);
-        }
-        if ((node as any).path && typeof (node as any).path === 'string' && (node as any).path.trim()) {
-          map.set(String((node as any).path).trim(), node.fullPath);
-        }
-        if (node.name && typeof node.name === 'string' && node.name.trim()) {
-          map.set(node.name.trim().toLowerCase(), node.fullPath);
-        }
-        if (node.fullPath && typeof node.fullPath === 'string' && node.fullPath.trim()) {
-          map.set(node.fullPath.trim().toLowerCase(), node.fullPath);
-        }
-        if (node.children && Array.isArray(node.children) && node.children.length > 0) {
-          buildCategoryMap(node.children);
-        }
+    const walk = (nodes: CategoryNode[]) => {
+      nodes.forEach(n => {
+        if (n.code) map.set(n.code.trim(), n.fullPath);
+        if (n.id) map.set(n.id.trim(), n.fullPath);
+        if (n.name) map.set(n.name.trim().toLowerCase(), n.fullPath);
+        if (n.fullPath) map.set(n.fullPath.trim().toLowerCase(), n.fullPath);
+        if (n.children?.length) walk(n.children);
       });
     };
-
-    if (categoryTree && categoryTree.length > 0) {
-      buildCategoryMap(categoryTree);
-    }
-
+    walk(categoryTree);
     return map;
   }, [categoryTree]);
 
-  // Compute product counts for each category path
   const categoryProductCounts = useMemo(() => {
     const counts = new Map<string, number>();
-
     cdnProducts.forEach((p: any) => {
-      const productCategoryIds = [
-        p.categoryLevel1Id,
-        p.categoryLevel2Id,
-        p.categoryLevel3Id,
-        p.categoryLevel4Id,
-        p.categoryId
-      ].filter((id): id is string => Boolean(id) && typeof id === 'string' && id.trim() !== '');
-
-      const matchedPaths = new Set<string>();
-
-      productCategoryIds.forEach((id) => {
-        const fullPath = categoryIdToPath.get(id.trim());
-        if (fullPath) {
-          const parts = fullPath.split(' > ');
-          parts.forEach((_, i) => matchedPaths.add(parts.slice(0, i + 1).join(' > ')));
+      const ids = [p.categoryLevel1Id, p.categoryLevel2Id, p.categoryLevel3Id, p.categoryId]
+        .filter(Boolean) as string[];
+      const matched = new Set<string>();
+      ids.forEach(id => {
+        const fp = categoryIdToPath.get(id.trim());
+        if (fp) {
+          const parts = fp.split(' > ');
+          parts.forEach((_, i) => matched.add(parts.slice(0, i + 1).join(' > ')));
         }
       });
-
-      // Fallback if product has category string directly
-      if (p.category && matchedPaths.size === 0) {
-        const catStr = String(p.category).trim();
-        const mapped = categoryIdToPath.get(catStr.toLowerCase()) || catStr;
-        const parts = mapped.split(' > ');
-        parts.forEach((_, i) => matchedPaths.add(parts.slice(0, i + 1).join(' > ')));
-      }
-
-      matchedPaths.forEach((path) => {
-        counts.set(path, (counts.get(path) || 0) + 1);
-      });
+      matched.forEach(path => counts.set(path, (counts.get(path) || 0) + 1));
     });
-
     return counts;
   }, [cdnProducts, categoryIdToPath]);
 
-  // Compute accurate category item count
-  const getCategoryTotalCount = (node: CategoryNode): number => {
-    const directCount = categoryProductCounts.get(node.fullPath) ||
-      categoryProductCounts.get(node.name) ||
-      (node.path ? categoryProductCounts.get(node.path) : 0);
-
-    if (directCount && directCount > 0) return directCount;
-
-    if (node.children && node.children.length > 0) {
-      return node.children.reduce((sum, child) => {
-        return sum + getCategoryTotalCount(child);
-      }, 0);
-    }
-
+  const getCategoryCount = (node: CategoryNode): number => {
+    const direct = categoryProductCounts.get(node.fullPath) || categoryProductCounts.get(node.name) || 0;
+    if (direct > 0) return direct;
+    if (node.children?.length) return node.children.reduce((s, c) => s + getCategoryCount(c), 0);
     return node.productCount || 0;
   };
 
-  // Static rich category visual cards fallback mapping
-  const staticCategoryCards = [
-    {
-      name: 'Furniture',
-      slug: 'furniture',
-      fullPath: 'Furniture',
-      image: '/categories_images/Furniture.webp',
-      description: 'Restaurant chairs, bar stools, dining tables, stainless steel benches, and outdoor seating.',
-      icon: Armchair,
-      color: 'text-indigo-500',
-      badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-      group: 'furniture'
-    },
-    {
-      name: 'Commercial Kitchen Machines',
-      slug: 'commercial-kitchen-machines',
-      fullPath: 'Commercial Kitchen Machines',
-      image: '/categories_images/commercialkitchen.webp',
-      description: 'Heavy-duty ovens, fryers, griddles, food processors, and prep equipment built for performance.',
-      icon: ChefHat,
-      color: 'text-amber-500',
-      badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
-      group: 'cooking'
-    },
-    {
-      name: 'Tableware & Bar Supplies',
-      slug: 'tableware-bar-supplies',
-      fullPath: 'Tableware & Bar Supplies',
-      image: '/categories_images/tableware.webp',
-      description: 'Premium glassware, crockery, cutlery, bar accessories, and elegant table presentation essentials.',
-      icon: Utensils,
-      color: 'text-emerald-500',
-      badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      group: 'tableware'
-    },
-    {
-      name: 'Consumables',
-      slug: 'consumables',
-      fullPath: 'Consumables',
-      image: '/categories_images/consuambles.webp',
-      description: 'Takeaway packaging, paper cups, food containers, napkins, bags, and eco-friendly disposable supplies.',
-      icon: ShoppingBag,
-      color: 'text-rose-500',
-      badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
-      group: 'consumables'
-    },
-    {
-      name: 'Clothing, Aprons & Footwear',
-      slug: 'clothing-aprons-footwear',
-      fullPath: 'Clothing, Aprons & Footwear',
-      image: '/categories_images/clothing.webp',
-      description: 'Professional chef jackets, trousers, waterproof aprons, slip-resistant footwear, and kitchen uniforms.',
-      icon: Shirt,
-      color: 'text-violet-500',
-      badgeBg: 'bg-violet-50 text-violet-700 border-violet-200',
-      group: 'clothing'
-    },
-    {
-      name: 'Kitchenware & Storage',
-      slug: 'kitchenware-storage',
-      fullPath: 'Kitchenware & Storage',
-      image: '/categories_images/kitchenware.webp',
-      description: 'Stainless steel pots, gastronorm pans, storage containers, shelving racks, and chef utensils.',
-      icon: Package,
-      color: 'text-teal-500',
-      badgeBg: 'bg-teal-50 text-teal-700 border-teal-200',
-      group: 'kitchenware'
-    },
-    {
-      name: 'Cleaning & Hygiene',
-      slug: 'cleaning-hygiene',
-      fullPath: 'Cleaning & Hygiene',
-      image: '/categories_images/cleaning.webp',
-      description: 'Commercial dishwashers, sanitizers, cleaning chemicals, mops, trash cans, and hygiene products.',
-      icon: Sparkles,
-      color: 'text-blue-500',
-      badgeBg: 'bg-blue-50 text-blue-700 border-blue-200',
-      group: 'cleaning'
-    },
-    {
-      name: 'Refrigeration & Ice Machines',
-      slug: 'refrigeration-ice-machines',
-      fullPath: 'Refrigeration & Ice Machines',
-      image: '/categories_images/refrigirator.webp',
-      description: 'Upright fridges, chest freezers, glass door display chillers, counter prep units, and commercial ice makers.',
-      icon: Snowflake,
-      color: 'text-sky-500',
-      badgeBg: 'bg-sky-50 text-sky-700 border-sky-200',
-      group: 'refrigeration'
-    },
-    {
-      name: 'Clearance And Special Offers',
-      slug: 'clearance-special-offers',
-      fullPath: 'Clearance And Special Offers',
-      image: '/categories_images/clearncesale.webp',
-      description: 'Discounted commercial equipment, clearance sales, and limited trade specials.',
-      icon: Tag,
-      color: 'text-red-500',
-      badgeBg: 'bg-red-50 text-red-700 border-red-200',
-      group: 'clearance'
-    },
-    {
-      name: 'Simco Equipment',
-      slug: 'simco-equipment',
-      fullPath: 'Simco Equipment',
-      image: '/categories_images/simcom.webp',
-      description: 'High-performance commercial cooking ranges, gas fryers, griddles, and refrigeration by Simco.',
-      icon: ChefHat,
-      color: 'text-[#E31837]',
-      badgeBg: 'bg-rose-50 text-[#E31837] border-rose-200',
-      group: 'simco'
+  // Build display dept list from CMS or static fallback
+  // Build category name → first product image map for fallback
+  const catProductImageMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const p of cdnProducts as any[]) {
+      const img = (p as any).image || (p as any).mainImageUrl || '';
+      if (!img) continue;
+      const cats = [
+        (p as any).categoryName, (p as any).category,
+        (p as any).categoryLevel1Name, (p as any).categoryLevel1,
+      ].filter(Boolean).map((s: string) => s.split(' > ')[0].trim().toLowerCase());
+      for (const c of cats) { if (c && !map.has(c)) map.set(c, img); }
     }
-  ];
+    return map;
+  }, [cdnProducts]);
 
-  // Selected active mobile department
-  const activeMobileCard = staticCategoryCards.find(c => c.slug === activeMobileCategory) || staticCategoryCards[0];
-  const activeMobileLiveNode = categoryTree.find(n => n.name.toLowerCase() === activeMobileCard.name.toLowerCase() || n.fullPath.toLowerCase() === activeMobileCard.fullPath.toLowerCase());
+  // For each top-level category name, count how many products are DSZ vs other source
+  const categorySourceMap = useMemo(() => {
+    const map = new Map<string, { dsz: number; other: number }>();
+    cdnProducts.forEach((p: any) => {
+      const topName = (p.categoryLevel1Name || p.categoryLevel1 || p.category || '').split(' > ')[0].trim().toLowerCase();
+      if (!topName) return;
+      const entry = map.get(topName) || { dsz: 0, other: 0 };
+      if ((p.importSource || '').toLowerCase() === 'dropshipzone') entry.dsz++;
+      else entry.other++;
+      map.set(topName, entry);
+    });
+    return map;
+  }, [cdnProducts]);
 
-  // Filter categories by search query and group
-  const filteredCategories = useMemo(() => {
-    let tree = categoryTree.length > 0 ? categoryTree : staticCategoryCards.map(c => ({
-      name: c.name,
-      code: c.slug,
-      fullPath: c.fullPath,
-      imageUrl: c.image,
-      productCount: 0,
-      children: []
+  const displayDepts = useMemo(() => {
+    if (categoryTree.length > 0) {
+      // Build dept list; rename DSZ-dominant categories to "Dropship [Name]"
+      // so duplicates (same name from Nisbets + DSZ) stay as separate cards with distinct names
+      const raw = categoryTree.map((node) => {
+        const src = categorySourceMap.get(node.name.toLowerCase()) || { dsz: 0, other: 0 };
+        const isDsz = src.dsz > 0 && src.dsz >= src.other;
+        const displayName = isDsz ? `Dropship ${node.name}` : node.name;
+        return {
+          id: `dept-${categoryToSlug(displayName)}`,
+          name: displayName,
+          slug: categoryToSlug(node.name), // keep original slug for product links
+          skuCount: getCategoryCount(node),
+          imageUrl: (node as any).imageUrl || catProductImageMap.get(node.name.toLowerCase()) || '',
+          subcats: (node.children || []).map(c => ({ name: c.name, count: getCategoryCount(c), slug: categoryToSlug(c.name) })),
+          isDsz,
+        };
+      });
+
+      // Merge by normalised name (lowercase, strip punctuation)
+      const merged = new Map<string, typeof raw[0] & { skuCount: number; subcats: { name: string; count: number; slug: string }[] }>();
+      raw.forEach(dept => {
+        const key = dept.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (merged.has(key)) {
+          const existing = merged.get(key)!;
+          existing.skuCount += dept.skuCount;
+          // Add subcats that don't already exist (by normalised name)
+          const existingSubKeys = new Set(existing.subcats.map(s => s.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
+          dept.subcats.forEach(s => {
+            const sk = s.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (existingSubKeys.has(sk)) {
+              // Same subcat — sum counts
+              const ex = existing.subcats.find(e => e.name.toLowerCase().replace(/[^a-z0-9]/g, '') === sk);
+              if (ex) ex.count += s.count;
+            } else {
+              existing.subcats.push(s);
+              existingSubKeys.add(sk);
+            }
+          });
+          if (!existing.imageUrl && dept.imageUrl) existing.imageUrl = dept.imageUrl;
+        } else {
+          merged.set(key, { ...dept });
+        }
+      });
+
+      return Array.from(merged.values()).map((dept, idx) => ({
+        ...dept,
+        num: String(idx + 1).padStart(2, '0'),
+        brands: '',
+        badge: (dept as any).isDsz ? 'Dropship' : 'Trade Direct',
+        badgeClass: (dept as any).isDsz
+          ? 'bg-[#f3f0ff] text-[#7c3aed] border-violet-200'
+          : 'bg-[#ECFDF5] text-[#059669] border-emerald-200',
+        icon: 'category',
+        skuCount: dept.skuCount.toLocaleString(),
+        subcats: dept.subcats
+          .sort((a, b) => b.count - a.count) // most-stocked subcats first
+          .slice(0, 8)
+          .map(s => ({ ...s, count: s.count > 0 ? s.count.toLocaleString() : '' })),
+        footer: 'Sydney • Melbourne Direct Stock',
+      }));
+    }
+    return STATIC_DEPTS.map((d, idx) => ({
+      id: `dept-${categoryToSlug(d.name)}`,
+      num: String(idx + 1).padStart(2, '0'),
+      name: d.name,
+      slug: categoryToSlug(d.name),
+      skuCount: d.skuCount,
+      brands: d.brands,
+      badge: d.badge,
+      badgeClass: d.badgeClass,
+      icon: d.icon,
+      imageUrl: '',
+      subcats: d.subcats.map(s => ({ name: s, count: '', slug: categoryToSlug(s) })),
+      footer: d.footer,
     }));
+  }, [categoryTree, categoryProductCounts, catProductImageMap]);
 
-    if (selectedGroup !== 'all') {
-      tree = tree.filter(node => {
-        const staticMatch = staticCategoryCards.find(sc => sc.name.toLowerCase() === node.name.toLowerCase() || sc.fullPath.toLowerCase() === node.fullPath.toLowerCase());
-        if (staticMatch) return staticMatch.group === selectedGroup;
-        return true;
-      });
+  // Common synonyms so searches like "fridges" find "Refrigeration"
+  const SYNONYMS: Record<string, string[]> = {
+    fridge: ['refriger', 'chiller', 'freezer', 'cold'],
+    fridges: ['refriger', 'chiller', 'freezer', 'cold'],
+    freezer: ['refriger', 'freezer', 'blast'],
+    oven: ['cooking', 'oven', 'convection', 'combi'],
+    dishwasher: ['warewash', 'dishwash', 'glasswash'],
+    knife: ['knife', 'knives', 'cutlery', 'smallware'],
+    knives: ['knife', 'knives', 'cutlery'],
+    uniform: ['uniform', 'workwear', 'chef'],
+    cleaning: ['clean', 'hygiene', 'mop', 'sanitise'],
+    table: ['tableware', 'crockery', 'glassware', 'plate'],
+    plates: ['tableware', 'crockery', 'plate'],
+    bar: ['bar', 'glassware', 'beverage'],
+    furniture: ['venue', 'fitout', 'table', 'chair', 'outdoor'],
+  };
+
+  const filteredDepts = useMemo(() => {
+    if (!searchQuery.trim()) return displayDepts;
+    const q = searchQuery.toLowerCase().trim();
+    const terms = [q, ...(SYNONYMS[q] || [])];
+    return displayDepts.filter(d => {
+      const haystack = [d.name, ...d.subcats.map(s => s.name), d.brands || ''].join(' ').toLowerCase();
+      return terms.some(t => haystack.includes(t));
+    });
+  }, [displayDepts, searchQuery]);
+
+  const scrollToDept = (name: string) => {
+    // First try to find a dept whose name starts with or contains the chip text
+    const match = filteredDepts.find(d =>
+      d.name.toLowerCase().includes(name.toLowerCase())
+    );
+    if (match) {
+      const el = document.getElementById(match.id);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     }
+    // Fall back: set as search filter so user sees results
+    setSearchQuery(name);
+  };
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      tree = tree.filter(node => {
-        const matchesName = node.name.toLowerCase().includes(q);
-        const matchesChild = node.children?.some(child => child.name.toLowerCase().includes(q));
-        return matchesName || matchesChild;
-      });
-    }
-
-    return tree;
-  }, [categoryTree, searchQuery, selectedGroup]);
-
-  const breadcrumbs = [
-    { name: 'Home', path: '/' },
-    { name: 'Categories', path: '/categories' }
-  ];
+  const breadcrumbs = [{ name: 'Home', path: '/' }, { name: 'All Departments', path: '/categories' }];
 
   return (
-    <div className="min-h-screen bg-[#FAFAFC] w-full max-w-[100vw]">
-      {/* SEO Meta Tags */}
+    <div className="min-h-screen w-full" style={{ fontFamily: 'Inter, sans-serif' }}>
       <SEOHead
-        title="Explore Catering Equipment Categories — CostPlus100"
-        description="Browse all commercial catering equipment categories. From refrigeration and commercial ovens to tableware, furniture, and kitchenware."
-        keywords="catering categories, commercial fridges, kitchen machines, tableware, restaurant furniture, kitchenware, cleaning supplies"
+        title="All Categories — Cost Plus 100 Wholesale Hub"
+        description="Browse 150,000+ trade-sourced SKUs across all departments. Commercial kitchen, refrigeration, hospitality fitout, and venue supply."
+        keywords="wholesale categories, commercial kitchen, refrigeration, hospitality, australia"
         canonical="https://costplus100.com.au/categories"
         schema={generateBreadcrumbSchema(breadcrumbs.map(c => ({ name: c.name, url: c.path })))}
       />
 
-      {/* ── 📱 NATIVE MOBILE APP LAYOUT (< 600px / sm:hidden) ── */}
-      <div className="block sm:hidden min-h-screen bg-white text-slate-800 pb-16">
-
-        {/* Clean Light Header */}
-        <div className="sticky top-0 z-40 bg-white text-slate-900 px-4 py-3 flex items-center justify-center border-b border-slate-200 shadow-2xs">
-          <h1 className="text-base font-extrabold tracking-tight text-slate-900">
-            All Categories
-          </h1>
-        </div>
-
-        {/* E-COMMERCE NATIVE APP SPLIT VIEW (ICON TOP / NAME UNDERNEATH SIDEBAR + ACCORDION PANEL) */}
-        <div className="flex h-[calc(100vh-49px)] overflow-hidden">
-
-          {/* LEFT SIDEBAR: ICON ON TOP, NAME UNDERNEATH */}
-          <div className="w-[105px] shrink-0 bg-slate-50 border-r border-slate-200/80 overflow-y-auto divide-y divide-slate-200/50">
-            {[
-              { name: 'Furniture', slug: 'furniture', icon: Armchair },
-              { name: 'Commercial Kitchen Machines', slug: 'commercial-kitchen-machines', icon: ChefHat },
-              { name: 'Tableware & Bar Supplies', slug: 'tableware-bar-supplies', icon: Utensils },
-              { name: 'Consumables', slug: 'consumables', icon: ShoppingBag },
-              { name: 'Clothing, Aprons & Footwear', slug: 'clothing-aprons-footwear', icon: Shirt },
-              { name: 'Kitchenware & Storage', slug: 'kitchenware-storage', icon: Package },
-              { name: 'Cleaning & Hygiene', slug: 'cleaning-hygiene', icon: Sparkles },
-              { name: 'Refrigeration & Ice Machines', slug: 'refrigeration-ice-machines', icon: Snowflake },
-              { name: 'Clearance And Special Offers', slug: 'clearance-special-offers', icon: Tag },
-              { name: 'Simco Equipment', slug: 'simco-equipment', icon: ChefHat },
-            ].map((dept) => {
-              const IconComp = dept.icon;
-              const isSelected = activeMobileCategory === dept.slug;
-              return (
-                <button
-                  key={dept.slug}
-                  onClick={() => setActiveMobileCategory(dept.slug)}
-                  className={`w-full py-3.5 px-1.5 flex flex-col items-center justify-center text-center gap-1.5 transition-all relative cursor-pointer ${isSelected
-                      ? 'bg-white text-[#E31837] font-extrabold shadow-2xs'
-                      : 'text-slate-700 hover:bg-slate-100 font-bold'
-                    }`}
-                >
-                  {/* Active Left Indicator Bar */}
-                  {isSelected && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-[#E31837] rounded-r-full" />
-                  )}
-
-                  <div className={`size-8 rounded-xl flex items-center justify-center transition-transform ${isSelected ? 'bg-rose-50 text-[#E31837] scale-105 shadow-2xs' : 'bg-slate-100 text-slate-600'
-                    }`}>
-                    <IconComp className="size-4.5 shrink-0" />
-                  </div>
-
-                  <span className="text-[10px] leading-tight font-extrabold line-clamp-2 px-0.5">
-                    {dept.name}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* RIGHT PANEL: SUBCATEGORIES ACCORDION LIST */}
-          <div className="flex-1 bg-white overflow-y-auto p-3.5 space-y-2.5">
-
-            {/* Header for Active Department */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-1">
-              <h2 className="text-xs font-black text-[#E31837] uppercase tracking-wider">
-                {activeMobileCard?.name}
-              </h2>
-              <Link
-                href={`/products/c/${activeMobileCard?.slug}`}
-                className="text-[11px] font-extrabold text-slate-500 hover:text-[#E31837] flex items-center gap-0.5"
-              >
-                <span>View All</span>
-                <ChevronRight className="size-3" />
-              </Link>
+      {/* ── HERO ── */}
+      <section className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6 py-8">
+          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
+            <div className="flex-1">
+              {/* Breadcrumb */}
+              <nav className="flex items-center gap-1 text-xs text-[#565e74] mb-4">
+                <Link href="/" className="hover:text-[#2563EB] transition-colors">Home</Link>
+                <span className="material-symbols-outlined text-[14px]">chevron_right</span>
+                <span className="text-[#0b1c30] font-medium">All Departments</span>
+              </nav>
+              {/* Pill */}
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF4FF] border border-[#DBEAFE] text-[#2563EB] text-xs font-semibold mb-3">
+                <span className="material-symbols-outlined text-[14px]">storefront</span>
+                Commercial &amp; Wholesale Directory
+              </span>
+              <h1 className="text-[28px] font-black text-[#0b1c30] leading-tight mb-2" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                Explore All Categories
+              </h1>
+              <p className="text-sm text-[#565e74] max-w-2xl mb-5">
+                150,000+ trade-sourced SKUs across commercial kitchen, refrigeration, hospitality fitout, and venue supply. Direct from Nisbets AU, Dropship Zone, and national 3PL fulfilment.
+              </p>
+              {/* Search */}
+              <div className="flex max-w-lg h-11 border border-[#E2E8F0] rounded-lg overflow-hidden bg-white shadow-sm">
+                <div className="flex items-center px-3 text-[#565e74]">
+                  <Search className="size-4" />
+                </div>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search departments, categories or brands..."
+                  className="flex-1 text-sm text-[#0b1c30] outline-none pr-3 bg-transparent"
+                />
+              </div>
+              {/* Jump chips */}
+              <div className="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
+                {JUMP_CHIPS.map(chip => (
+                  <button
+                    key={chip}
+                    onClick={() => scrollToDept(chip)}
+                    className="flex-shrink-0 px-3 py-1.5 rounded-full border border-[#E2E8F0] bg-white text-xs font-medium text-[#565e74] hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
             </div>
+            {/* Stat badge */}
+            <div className="lg:flex-shrink-0 flex flex-col items-center justify-center bg-[#2563EB] text-white rounded-xl px-6 py-5 shadow-md min-w-[160px]">
+              <span className="text-[28px] font-black" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>150k+</span>
+              <span className="text-xs font-semibold text-blue-100 text-center leading-snug mt-1">Trade SKUs<br />Active</span>
+            </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Filter-style Subcategories Accordions */}
-            {activeMobileLiveNode?.children && activeMobileLiveNode.children.length > 0 ? (
-              <div className="space-y-2">
-                {activeMobileLiveNode.children.map((sub: any) => {
-                  const isExpanded = !!expandedSubcategories[sub.fullPath];
-                  const hasChildren = sub.children && sub.children.length > 0;
-
-                  return (
-                    <div
-                      key={sub.fullPath}
-                      className="border border-slate-200/90 rounded-xl bg-slate-50 overflow-hidden transition-all shadow-2xs"
-                    >
-                      {/* Card Header */}
-                      <div
-                        onClick={() => {
-                          if (hasChildren) {
-                            toggleSubcategoryExpand(sub.fullPath);
-                          } else {
-                            router.push(`/products/c/${categoryToSlug(sub.fullPath)}`);
-                          }
-                        }}
-                        className="px-3.5 py-3 flex items-center justify-between cursor-pointer hover:bg-rose-50/50 transition-colors"
-                      >
-                        <Link
-                          href={`/products/c/${categoryToSlug(sub.fullPath)}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-xs font-extrabold text-slate-800 hover:text-[#E31837] transition-colors"
-                        >
-                          {sub.name}
-                        </Link>
-
-                        <div className="flex items-center gap-1.5">
-                          {hasChildren ? (
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleSubcategoryExpand(sub.fullPath);
-                              }}
-                              className="p-0.5 text-slate-400 hover:text-[#E31837] transition-colors"
-                            >
-                              {isExpanded ? (
-                                <ChevronUp className="size-4 text-[#E31837]" />
-                              ) : (
-                                <ChevronDown className="size-4 text-slate-500" />
-                              )}
-                            </button>
-                          ) : (
-                            <ChevronRight className="size-3.5 text-slate-400" />
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Expanded Down List */}
-                      {isExpanded && hasChildren && (
-                        <div className="bg-white border-t border-slate-200/80 px-3.5 py-2 space-y-1.5 divide-y divide-slate-100">
-                          {sub.children.map((child: any) => (
-                            <Link
-                              key={child.fullPath}
-                              href={`/products/c/${categoryToSlug(child.fullPath)}`}
-                              className="flex items-center justify-between py-2 text-xs font-bold text-slate-700 hover:text-[#E31837] transition-colors group"
-                            >
-                              <span>{child.name}</span>
-                              <ChevronRight className="size-3.5 text-slate-400 group-hover:text-[#E31837] transition-colors" />
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+      {/* ── KPI TICKER ── */}
+      <div className="bg-white border-b border-[#E2E8F0]">
+        <div className="max-w-7xl mx-auto px-4 lg:px-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-[#E2E8F0]">
+            {[
+              { label: 'Commercial B2B', value: '62,400+', sub: 'SKUs Available' },
+              { label: 'Dropship Lines', value: '88,000+', sub: 'SKUs Available' },
+              { label: 'Trade Margin Guarantee', value: 'Landed Cost', sub: 'Transparency' },
+              { label: 'Direct 3PL Dispatch', value: '24–48h', sub: 'Metro Australia' },
+            ].map(kpi => (
+              <div key={kpi.label} className="px-4 py-3 text-center">
+                <div className="text-[15px] font-black text-[#2563EB]" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>{kpi.value}</div>
+                <div className="text-[11px] font-semibold text-[#0b1c30] leading-tight">{kpi.label}</div>
+                <div className="text-[10px] text-[#565e74]">{kpi.sub}</div>
               </div>
-            ) : (
-              <div className="space-y-2">
-                <Link
-                  href={`/products/c/${activeMobileCard?.slug}`}
-                  className="bg-slate-50 hover:bg-rose-50/50 border border-slate-200/80 rounded-xl px-3.5 py-3 flex items-center justify-between transition-all cursor-pointer shadow-2xs group"
-                >
-                  <span className="text-xs font-extrabold text-slate-800 group-hover:text-[#E31837]">
-                    All {activeMobileCard?.name}
-                  </span>
-                  <ChevronRight className="size-4 text-slate-400 group-hover:text-[#E31837]" />
-                </Link>
-              </div>
-            )}
+            ))}
           </div>
         </div>
       </div>
 
-      {/* ── 🖥️ DESKTOP LAYOUT (hidden sm:block) ── */}
-      <div className="hidden sm:block">
-        {/* ── 1. DARK NAVY HERO HEADER ── */}
-        <div className="w-full bg-[#0F172A] border-b border-slate-800 text-white py-10 sm:py-12 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 lg:px-6 w-full">
-            {/* Breadcrumb Trail */}
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 mb-3">
-              <Link href="/" className="hover:text-white transition-colors">Home</Link>
-              <span className="text-slate-600">/</span>
-              <span className="text-white font-bold">Categories</span>
-            </div>
-
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-              <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-red-500/30 bg-red-500/10 text-red-400 text-xs font-bold uppercase tracking-wider mb-3">
-                  <Layers className="size-3.5" />
-                  <span>Complete Commercial Catalog</span>
-                </div>
-                <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mb-2">
-                  Explore Departments &amp; Categories
-                </h1>
-                <p className="text-slate-300 text-xs sm:text-sm font-medium max-w-xl leading-relaxed">
-                  Discover over 13,779+ certified commercial kitchen products, refrigeration units, cooking ranges, tableware, and catering supplies.
-                </p>
-              </div>
-
-              {/* Quick Search Bar inside Hero */}
-              <div className="w-full md:w-80 shrink-0">
-                <div className="relative">
-                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-                  <input
-                    type="text"
-                    placeholder="Search categories..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-11 pl-10 pr-4 text-xs font-semibold bg-slate-800/90 border border-slate-700/80 text-white placeholder:text-slate-400 rounded-xl focus:outline-none focus:border-[#E31837] focus:ring-2 focus:ring-[#E31837]/30 transition-all shadow-inner"
-                  />
-                  {searchQuery && (
-                    <button
-                      onClick={() => setSearchQuery('')}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs font-bold bg-slate-700 px-1.5 py-0.5 rounded-full"
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* ── 2. CATEGORY GROUP FILTER TABS ── */}
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 my-6 sm:my-8">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-            {[
-              { id: 'all', label: 'All Departments', icon: Layers },
-              { id: 'furniture', label: 'Furniture', icon: Armchair },
-              { id: 'cooking', label: 'Commercial Kitchen Machines', icon: ChefHat },
-              { id: 'tableware', label: 'Tableware & Bar Supplies', icon: Utensils },
-              { id: 'consumables', label: 'Consumables', icon: ShoppingBag },
-              { id: 'clothing', label: 'Clothing, Aprons & Footwear', icon: Shirt },
-              { id: 'kitchenware', label: 'Kitchenware & Storage', icon: Package },
-              { id: 'cleaning', label: 'Cleaning & Hygiene', icon: Sparkles },
-              { id: 'refrigeration', label: 'Refrigeration & Ice Machines', icon: Snowflake },
-              { id: 'clearance', label: 'Clearance And Special Offers', icon: Tag },
-              { id: 'simco', label: 'Simco Equipment', icon: ChefHat },
-            ].map((tab) => {
-              const IconComp = tab.icon;
-              const isActive = selectedGroup === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setSelectedGroup(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs shrink-0 transition-all cursor-pointer border ${isActive
-                    ? 'bg-[#0F172A] text-white border-[#0F172A] shadow-md'
-                    : 'bg-white text-slate-700 border-slate-200/80 hover:bg-slate-100 hover:text-slate-900 shadow-2xs'
-                    }`}
-                >
-                  <IconComp className={`size-3.5 ${isActive ? 'text-[#E31837]' : 'text-slate-500'}`} />
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ── 3. FEATURED MAJOR CATEGORY CARDS GRID ── */}
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 mb-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {staticCategoryCards
-              .filter(card => selectedGroup === 'all' || card.group === selectedGroup)
-              .filter(card => !searchQuery || card.name.toLowerCase().includes(searchQuery.toLowerCase()) || card.description.toLowerCase().includes(searchQuery.toLowerCase()))
-              .map((card) => {
-                const IconComponent = card.icon;
-                const liveNode = categoryTree.find(n => n.name.toLowerCase() === card.name.toLowerCase() || n.fullPath.toLowerCase() === card.fullPath.toLowerCase());
-                const children = liveNode?.children || [];
-
-                return (
-                  <div
-                    key={card.slug}
-                    className="bg-white rounded-2xl border border-slate-200/80 shadow-2xs hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group hover:-translate-y-1"
-                  >
-                    {/* Category Image Header */}
-                    <div className="relative h-44 w-full bg-slate-100 overflow-hidden">
-                      <img
-                        src={card.image}
-                        alt={card.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-
-                      {/* Top Icon Badge */}
-                      <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md p-2 rounded-xl border border-white/40 shadow-sm flex items-center justify-center">
-                        <IconComponent className={`size-4 ${card.color}`} />
-                      </div>
-
-                      {/* Category Title & Badge over image */}
-                      <div className="absolute bottom-3 left-3 right-3 text-white">
-                        <h3 className="font-extrabold text-base leading-snug drop-shadow-sm group-hover:text-amber-300 transition-colors">
-                          {card.name}
-                        </h3>
-                      </div>
-                    </div>
-
-                    {/* Card Content & Subcategories List */}
-                    <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
-                      <p className="text-xs text-slate-500 font-medium leading-relaxed line-clamp-2">
-                        {card.description}
-                      </p>
-
-                      {/* Subcategories Pills */}
-                      {children.length > 0 && (
-                        <div className="pt-2 border-t border-slate-100">
-                          <p className="text-[10px] font-black uppercase tracking-wider text-slate-400 mb-2">Popular Subcategories</p>
-                          <div className="flex flex-wrap gap-1.5">
-                            {children.slice(0, 4).map((sub: any) => (
-                              <Link
-                                key={sub.fullPath}
-                                href={`/products/c/${categoryToSlug(sub.fullPath)}`}
-                                className="text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-[#E31837] hover:text-white px-2.5 py-1 rounded-md transition-all truncate max-w-[130px]"
-                              >
-                                {sub.name}
-                              </Link>
-                            ))}
-                            {children.length > 4 && (
-                              <span className="text-[10px] font-bold text-slate-400 px-1.5 py-1">
-                                +{children.length - 4} more
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Action Button */}
-                      <div className="pt-2">
-                        <Link
-                          href={`/products/c/${card.slug}`}
-                          className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-[#E31837] text-slate-800 hover:text-white font-extrabold text-xs transition-all border border-slate-200/80 hover:border-[#E31837] group/btn"
-                        >
-                          <span>Explore All {card.name.split(' ')[0]}</span>
-                          <ArrowRight className="size-3.5 group-hover/btn:translate-x-1 transition-transform" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-        </div>
-
-        {/* ── 4. FULL CATEGORIES TREE EXPANDED SECTION ── */}
-        <div className="max-w-7xl mx-auto px-4 lg:px-6 pt-6 border-t border-slate-200">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                All Catering Equipment Departments &amp; Subcategories
-              </h2>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">Click any category or subcategory to view matching commercial products.</p>
-            </div>
-            <span className="text-xs font-extrabold text-[#E31837] bg-red-50 px-3 py-1 rounded-full border border-red-100">
-              {filteredCategories.length} Departments
+      {/* ── MAIN CONTENT ── */}
+      <div className="max-w-7xl mx-auto px-4 lg:px-6 py-8">
+        {/* Section header */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <h2 className="text-[18px] font-bold text-[#0b1c30]" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+              All Departments
+            </h2>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#EFF4FF] border border-[#DBEAFE] text-[#2563EB] text-xs font-semibold">
+              {filteredDepts.length} Dept{filteredDepts.length !== 1 ? 's' : ''}
             </span>
           </div>
-
-          {/* Multi-column Category Tree Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCategories.map((node) => {
-              const hasChildren = node.children && node.children.length > 0;
-              const totalCount = getCategoryTotalCount(node);
-              const isDeptCollapsed = expandedSubcategories[node.fullPath] === false;
-
-              return (
-                <div key={node.fullPath} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-md transition-all">
-                  {/* Header Row: Category Title Link (Left) + Count Badge & Toggle Down Arrow (Right) */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3 gap-2">
-                    <Link
-                      href={`/products/c/${categoryToSlug(node.fullPath)}`}
-                      className="font-extrabold text-sm text-slate-900 hover:text-[#E31837] transition-colors flex items-center gap-1.5 group truncate min-w-0"
-                    >
-                      <span className="truncate">{node.name}</span>
-                      <ArrowRight className="size-3.5 text-slate-400 group-hover:text-[#E31837] group-hover:translate-x-0.5 transition-all shrink-0" />
-                    </Link>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-extrabold text-[#E31837] bg-rose-50 border border-rose-100/80 px-2.5 py-0.5 rounded-full shrink-0">
-                        {totalCount} {totalCount === 1 ? 'Item' : 'Items'}
-                      </span>
-
-                      {hasChildren && (
-                        <button
-                          onClick={() => {
-                            setExpandedSubcategories(prev => ({
-                              ...prev,
-                              [node.fullPath]: prev[node.fullPath] === false ? true : false
-                            }));
-                          }}
-                          className="p-1 rounded-lg text-slate-400 hover:text-[#E31837] hover:bg-slate-100 transition-colors cursor-pointer"
-                          title={isDeptCollapsed ? "Open category list" : "Close category list"}
-                        >
-                          <ChevronDown className={`size-4 transition-transform duration-200 ${isDeptCollapsed ? '' : 'rotate-180 text-[#E31837]'}`} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Subcategory List with Expandable Level 3 Sub-subcategories */}
-                  {hasChildren && !isDeptCollapsed ? (
-                    <div className="space-y-1.5 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
-                      {node.children!.map((child) => {
-                        const childCount = getCategoryTotalCount(child);
-                        const hasSubChildren = child.children && child.children.length > 0;
-                        const isChildExpanded = !!expandedSubcategories[child.fullPath];
-
-                        return (
-                          <div key={child.fullPath} className="space-y-1">
-                            <div className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-slate-50 text-xs font-semibold text-slate-700 hover:text-[#E31837] transition-colors group/sub">
-                              <Link
-                                href={`/products/c/${categoryToSlug(child.fullPath)}`}
-                                className="flex items-center gap-1.5 flex-1 min-w-0"
-                              >
-                                <span className="truncate">{child.name}</span>
-                                <span className="text-[10px] text-slate-400 group-hover/sub:text-[#E31837] font-bold shrink-0">
-                                  ({childCount})
-                                </span>
-                              </Link>
-
-                              <div className="flex items-center gap-1 shrink-0">
-                                <Link
-                                  href={`/products/c/${categoryToSlug(child.fullPath)}`}
-                                  className="p-1 text-slate-300 hover:text-[#E31837] transition-colors"
-                                  title={`Go to ${child.name}`}
-                                >
-                                  <ArrowRight className="size-3" />
-                                </Link>
-
-                                {hasSubChildren && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      setExpandedSubcategories(prev => ({
-                                        ...prev,
-                                        [child.fullPath]: !prev[child.fullPath]
-                                      }));
-                                    }}
-                                    className="p-1 rounded text-slate-400 hover:text-[#E31837] hover:bg-slate-100 transition-colors cursor-pointer"
-                                    title="Toggle subcategories"
-                                  >
-                                    <ChevronDown className={`size-3.5 transition-transform duration-200 ${isChildExpanded ? 'rotate-180 text-[#E31837]' : ''}`} />
-                                  </button>
-                                )}
-                              </div>
-                            </div>
-
-                            {/* Level 3 Sub-subcategories Inline List */}
-                            {hasSubChildren && isChildExpanded && (
-                              <div className="ml-4 pl-2.5 border-l-2 border-slate-200 space-y-1 py-1 animate-in fade-in duration-150">
-                                {child.children!.map((subLeaf) => {
-                                  const leafCount = getCategoryTotalCount(subLeaf);
-                                  return (
-                                    <Link
-                                      key={subLeaf.fullPath}
-                                      href={`/products/c/${categoryToSlug(subLeaf.fullPath)}`}
-                                      className="flex items-center justify-between py-1 px-2 text-[11px] font-medium text-slate-600 hover:text-[#E31837] hover:bg-slate-100 rounded transition-colors"
-                                    >
-                                      <span className="truncate">• {subLeaf.name}</span>
-                                      <span className="text-[10px] text-slate-400 font-bold shrink-0">
-                                        ({leafCount})
-                                      </span>
-                                    </Link>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : !isDeptCollapsed ? (
-                    <p className="text-xs text-slate-400 italic">No subcategories listed</p>
-                  ) : null}
-                </div>
-              );
-            })}
+          <div className="flex items-center gap-2 text-xs text-[#565e74]">
+            <span className="material-symbols-outlined text-[15px]">verified</span>
+            <span>Trade Verified</span>
           </div>
         </div>
+
+        {filteredDepts.length === 0 ? (
+          <div className="text-center py-16">
+            <span className="material-symbols-outlined text-5xl text-[#565e74] mb-4 block">category</span>
+            <p className="text-[#0b1c30] font-semibold">No departments found for "{searchQuery}"</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {filteredDepts.map((dept, idx) => (
+              <article
+                key={dept.id}
+                id={dept.id}
+                className="bg-white border border-[#E2E8F0] rounded-xl p-6 flex flex-col justify-between hover:border-blue-300 hover:shadow-md transition-all"
+              >
+                {/* Card header */}
+                <div>
+                  <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] pb-4 mb-4">
+                    <div className="flex items-center gap-4">
+                      {/* Category image or icon fallback */}
+                      <div className="w-16 h-16 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        {dept.imageUrl ? (
+                          <img
+                            src={dept.imageUrl}
+                            alt={dept.name}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              (e.currentTarget as HTMLImageElement).style.display = 'none';
+                              const parent = (e.currentTarget as HTMLImageElement).parentElement;
+                              if (parent) parent.innerHTML = `<span class="material-symbols-outlined text-[#2563EB] text-[28px]">${dept.icon}</span>`;
+                            }}
+                          />
+                        ) : (
+                          <span className="material-symbols-outlined text-[#2563EB] text-[28px]">{dept.icon}</span>
+                        )}
+                      </div>
+                      <div>
+                        <span className="text-[10px] font-bold text-[#2563EB] uppercase tracking-widest block">
+                          Department {dept.num}
+                        </span>
+                        <h2 className="font-bold text-[#0b1c30] text-[15px] leading-snug" style={{ fontFamily: 'Plus Jakarta Sans, sans-serif' }}>
+                          {dept.name}
+                        </h2>
+                        <span className="text-xs text-[#565e74]">
+                          {dept.skuCount} SKUs{dept.brands ? ` • ${dept.brands}` : ''}
+                        </span>
+                      </div>
+                    </div>
+                    <span className={`flex-shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${dept.badgeClass}`}>
+                      {dept.badge}
+                    </span>
+                  </div>
+
+                  {/* Subcategory list */}
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 mb-4">
+                    {dept.subcats.map(sub => (
+                      <li key={sub.slug}>
+                        <Link
+                          href={`/products/c/${sub.slug}`}
+                          className="group flex items-center justify-between py-1 px-2 rounded hover:bg-blue-50/60 transition-colors"
+                        >
+                          <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#0b1c30] group-hover:text-[#2563EB] transition-colors">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#2563EB] flex-shrink-0" />
+                            {sub.name}
+                          </span>
+                          {sub.count && (
+                            <span className="text-[11px] text-[#565e74] bg-[#F8FAFC] border border-[#E2E8F0]/60 px-1.5 py-0.5 rounded ml-2 flex-shrink-0">
+                              {sub.count}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Card footer */}
+                <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between">
+                  <span className="text-[11px] text-[#565e74]">{dept.footer}</span>
+                  <Link
+                    href={`/products/c/${dept.slug}`}
+                    className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#2563EB] hover:text-blue-700 transition-colors"
+                  >
+                    View All {dept.name.split(' ')[0]} →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
