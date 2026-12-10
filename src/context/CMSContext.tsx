@@ -224,9 +224,9 @@ export function CMSProvider({ children }: { children: ReactNode }) {
       console.log('⚡ STEP 1: Loading lightweight homepage data...');
       const homepageStartTime = Date.now();
 
-      // Add timeout to prevent hanging (reduced to 2s for faster fallback)
+      // 10s timeout — Supabase cold starts can take 5-10s on free tier
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2000); // 2 second timeout
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
 
       const homepageResponse = await fetch(`${API_URL}/homepage-data`, {
         headers: {
