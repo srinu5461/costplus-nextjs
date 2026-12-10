@@ -155,38 +155,24 @@ const defaultData: CMSData = {
 };
 
 export function CMSProvider({ children }: { children: ReactNode }) {
-  console.log('========================================');
-  console.log('🔧 CMSProvider: FUNCTION CALLED');
-  console.log('🔧 Children provided:', !!children);
-  console.log('========================================');
-
   const [data, setData] = useState<CMSData>(() => {
-    console.log('🔧 Initializing data state...');
-    // ⚡ INSTANT LOADING: Load metadata from cache (products loaded from server progressively)
     try {
       const cached = getCachedData();
       if (cached && isCacheValid(cached)) {
-        console.log(`✅ CMSProvider: Using cached metadata for INSTANT load`);
         return {
-          products: [], // Products will be loaded from server (too large for client cache)
+          products: [],
           categories: cached.categories || defaultData.categories,
           categoryTree: cached.categoryTree || defaultData.categoryTree,
           header: cached.header || defaultData.header,
           footer: cached.footer || defaultData.footer,
           homepage: cached.homepage || defaultData.homepage,
         };
-      } else {
-        if (cached) {
-          console.warn('⚠️  CMSProvider: Cached data version mismatch - will refresh from server');
-          clearCacheUtil();
-        }
+      } else if (cached) {
+        clearCacheUtil();
       }
     } catch (e) {
-      console.error('CMSProvider: Failed to parse cached data:', e);
       clearCacheUtil();
     }
-
-    console.log('⚠️  CMSProvider: No valid cache found, will load from server');
     return defaultData;
   });
   
@@ -425,32 +411,24 @@ export function CMSProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    console.log('⚡ CMSProvider: useEffect triggered');
-
-    // ✅ CHECK CACHE FIRST - Only make API calls if cache is invalid or missing
+    // SSR: data already provided by server — skip client fetch, just cache it
     const cached = getCachedData();
     if (cached && isCacheValid(cached)) {
-      console.log('✅ Valid cache found - SKIPPING API calls');
       setLoading(false);
       setInitialLoadComplete(true);
-
-      // Still try to load products from IndexedDB cache in background
       if (isIndexedDBSupported()) {
         getCachedDataIDB('products', '1')
           .then(cachedProducts => {
             if (cachedProducts && Array.isArray(cachedProducts) && cachedProducts.length > 0) {
-              console.log(`✅ Loaded ${cachedProducts.length} products from IndexedDB cache`);
               setData(prev => ({ ...prev, products: cachedProducts }));
               setFullDataLoaded(true);
             }
           })
-          .catch(e => console.warn('IndexedDB cache read failed:', e));
+          .catch(() => {});
       }
       return;
     }
 
-    console.log('⚠️ No valid cache - Starting progressive load from API');
-    // Progressive loading: Load homepage data first, then full data in background
     loadDataProgressively();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
