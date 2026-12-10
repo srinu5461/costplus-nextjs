@@ -9,10 +9,10 @@ class ErrorBoundary extends Component<{children: ReactNode, fallback?: ReactNode
   render() { return this.state.hasError ? (this.props.fallback || null) : this.props.children }
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children, initialCMSData }: { children: ReactNode; initialCMSData?: any }) {
   return (
     <ErrorBoundary>
-      <CMSProvider>
+      <CMSProvider initialData={initialCMSData}>
         <CartProvider>{children}</CartProvider>
       </CMSProvider>
     </ErrorBoundary>
